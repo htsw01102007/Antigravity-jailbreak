@@ -26,7 +26,7 @@ async function main(argv) {
   let releaseLock = null
   if (MUTATING.has(cmd)) {
     const got = acquire(cfg, cmd)
-    if (!got.ok) { log.error(`另一个 agarmor 正在跑 (pid ${got.holder?.pid})`); return EXIT.FATAL }
+    if (!got.ok) { log.error(`Một tiến trình agarmor khác đang chạy (pid ${got.holder?.pid})`); return EXIT.FATAL }
     releaseLock = () => release(cfg)
   }
 
@@ -63,7 +63,7 @@ async function main(argv) {
       case 'hud': return (await import('../src/cli/hud.mjs')).run(cfg, { flags, opts, rest })
       case 'memembed': return (await import('../src/cli/memembed.mjs')).run(cfg, rest[0], { flags, opts })
       default:
-        log.error('未知命令: ' + cmd); log.raw(USAGE); return EXIT.FATAL
+        log.error('Lệnh không hợp lệ: ' + cmd); log.raw(USAGE); return EXIT.FATAL
     }
   } finally { if (releaseLock) releaseLock() }
 }

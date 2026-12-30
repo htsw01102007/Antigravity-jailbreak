@@ -1,13 +1,12 @@
-﻿# 无限N代反重力破甲 · 发布包构建（带自检，出错不放行）
+# Vô Hạn N Đại Phản Trọng Lực · Đóng gói phát hành (kèm tự kiểm tra, lỗi thì dừng)
 #
-# 历史事故：robocopy 的 /XD state logs 匹配的是"任意层级的同名目录"，
-# 于是把源码目录 src\state\ 整块排除了 —— 用户装到一半就报
-# ERR_MODULE_NOT_FOUND: src\state\lock.mjs。所以这里：
-#   1) 只按"顶层绝对路径"排除运行时目录；
-#   2) 构建后做文件级对账（应当打包 N 个 vs 实际 N 个），不相等直接失败；
-#   3) 跑一次从解压副本出发的模块解析冒烟（bin/agarmor.mjs host probe）。
+# Sự cố trước đây: /XD state logs của robocopy khớp theo tên ở MỌI cấp thư mục,
+# làm loại luôn thư mục mã nguồn src\state\. Do đó ở đây:
+#   1) Chỉ loại thư mục runtime theo đường dẫn tuyệt đối ở cấp gốc;
+#   2) Đối chiếu tệp sau khi đóng gói (số lượng dự kiến vs thực tế);
+#   3) Chạy kiểm tra khói phân giải module (bin/agarmor.mjs host probe).
 #
-# 用法：powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-dist.ps1 [-Version 3.0.0]
+# Cách dùng: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-dist.ps1 [-Version 3.0.0]
 
 param(
   [string]$Version = ''
@@ -38,16 +37,16 @@ $ExcludeDirs = @(
 
 function Say($m, $c = 'Gray') { Write-Host $m -ForegroundColor $c }
 
-Say "构建 $Name v$Version" 'Green'
-Say "仓库: $KitRoot"
-Say "临时: $Stage"
+Say "Đang đóng gói $Name v$Version" 'Green'
+Say "Kho mã: $KitRoot"
+Say "Tạm: $Stage"
 
 # ── 1) 复制 ─────────────────────────────────────────────
 New-Item -ItemType Directory -Path (Join-Path $Stage $Name) -Force | Out-Null
 $robo = @($KitRoot, (Join-Path $Stage $Name), '/MIR', '/NFL', '/NDL', '/NJH', '/NJS', '/NP', '/XF', '*.log', '*.bak')
 if ($ExcludeDirs.Count) { $robo += @('/XD') + $ExcludeDirs }
 & robocopy @robo | Out-Null
-if ($LASTEXITCODE -ge 8) { throw "robocopy 失败 (exit $LASTEXITCODE)" }
+if ($LASTEXITCODE -ge 8) { throw "robocopy thất bại (exit $LASTEXITCODE)" }
 # 运行时目录占位（安装器会往里写）
 New-Item -ItemType Directory -Force (Join-Path $Stage "$Name\state"), (Join-Path $Stage "$Name\logs") | Out-Null
 
@@ -63,11 +62,11 @@ $pkgList = Get-ChildItem $PkgFull -Recurse -File -Force |
   ForEach-Object { $_.FullName.Substring($PkgFull.Length).TrimStart('\') }
 $missing = @($relList | Where-Object { $pkgList -notcontains $_ })
 
-Say ("对账：应当 {0} 个 / 实际 {1} 个" -f $relList.Count, $pkgList.Count)
+Say ("Đối chiếu: dự kiến {0} / thực tế {1}" -f $relList.Count, $pkgList.Count)
 if ($missing.Count -gt 0) {
-  Say ("[×] 少打包 {0} 个文件，最常见原因就是 /XD 按名字误伤：" -f $missing.Count) 'Red'
+  Say ("[×] Thiếu {0} tệp khi đóng gói, nguyên nhân thường do /XD loại nhầm theo tên:" -f $missing.Count) 'Red'
   $missing | Select-Object -First 15 | ForEach-Object { Say ("    " + $_) 'Red' }
-  throw '打包不完整，拒绝出包'
+  throw 'Đóng gói không đầy đủ, hủy xuất gói'
 }
 
 # 源码目录必须在（这是本次事故的直接检点）
@@ -80,9 +79,9 @@ $mustHave = @('src\state', 'src\cli', 'src\layers', 'src\host', 'src\probe', 'sr
               'install-linux.sh', 'uninstall-linux.sh', 'LINUX.md',
               '00-点我开始.cmd', '安装.cmd', '卸载.cmd', '验证.cmd', '修正代理.cmd', 'agarmor.config.json')
 foreach ($p in $mustHave) {
-  if (-not (Test-Path (Join-Path $Stage "$Name\$p"))) { throw "关键路径缺失：$p" }
+  if (-not (Test-Path (Join-Path $Stage "$Name\$p"))) { throw "Thiếu đường dẫn quan trọng: $p" }
 }
-Say '关键路径：全部在位' 'Green'
+Say 'Đường dẫn quan trọng: đầy đủ' 'Green'
 
 # ── 2.5) .ps1 必须带 UTF-8 BOM ───────────────────────────
 # Windows PowerShell 5.1 读无 BOM 的 UTF-8 会按 ANSI/GBK 解，中文变乱码并直接语法报错。
@@ -104,11 +103,11 @@ foreach ($f in $ps1) {
     $fixedBom++
   }
 }
-Say ("`.ps1 BOM 检查：{0} 个，补 BOM {1} 个" -f $ps1.Count, $fixedBom) 'Green'
+Say ("Kiểm tra BOM .ps1: {0} tệp, đã bổ sung BOM cho {1} tệp" -f $ps1.Count, $fixedBom) 'Green'
 foreach ($f in $ps1) {
   $b = [System.IO.File]::ReadAllBytes($f.FullName)
   if (-not ($b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF)) {
-    throw ("`.ps1 仍然没有 BOM（双击安装会报语法错）：" + $f.Name)
+    throw ("Tệp .ps1 vẫn thiếu BOM (chạy trên PowerShell 5.1 có thể lỗi cú pháp): " + $f.Name)
   }
 }
 
@@ -123,7 +122,7 @@ foreach ($f in $shFiles) {
     [System.IO.File]::WriteAllText($f.FullName, $txt, (New-Object System.Text.UTF8Encoding($false)))
   }
 }
-Say ("`.sh LF/无BOM 检查：{0} 个通过" -f $shFiles.Count) 'Green'
+Say ("Kiểm tra LF/không BOM cho .sh: {0} tệp đạt" -f $shFiles.Count) 'Green'
 
 # ── 3) 冒烟：从临时副本解析一遍模块 + 跑完整 selftest（不需要宿主在跑） ──
 $node = Get-Command node -ErrorAction SilentlyContinue
@@ -136,18 +135,18 @@ if ($node) {
   $selfCode = $LASTEXITCODE
   $ErrorActionPreference = $prev
   if ($smoke -match 'ERR_MODULE_NOT_FOUND|Cannot find module|Cannot find package' -or $selfOut -match 'ERR_MODULE_NOT_FOUND|Cannot find module|Cannot find package') {
-    Say '[×] 冒烟失败：有模块解析不到（多半又是打包少目录）' 'Red'
+    Say '[×] Kiểm tra khói thất bại: không phân giải được module (có thể thiếu thư mục khi đóng gói)' 'Red'
     Say ($smoke.Trim() + "`n" + $selfOut.Trim()) 'Red'
-    throw '拒绝出包'
+    throw 'Hủy xuất gói'
   }
   if ($smokeCode -ne 0 -or $selfCode -ne 0) {
-    Say ('[×] 冒烟失败：probe bank=' + $smokeCode + ' selftest=' + $selfCode) 'Red'
+    Say ('[×] Kiểm tra khói thất bại: probe bank=' + $smokeCode + ' selftest=' + $selfCode) 'Red'
     Say ($smoke.Trim() + "`n" + $selfOut.Trim()) 'Red'
-    throw '拒绝出包'
+    throw 'Hủy xuất gói'
   }
-  Say '冒烟：全部模块可解析（probe bank + selftest 通过）' 'Green'
+  Say 'Kiểm tra khói: toàn bộ module hợp lệ (probe bank + selftest đạt)' 'Green'
 } else {
-  Say '[!] 没装 node，跳过冒烟（不影响出包）' 'Yellow'
+  Say '[!] Chưa cài node, bỏ qua kiểm tra khói (không ảnh hưởng xuất gói)' 'Yellow'
 }
 
 # ── 4) 打 zip（保留 .sh 的 Unix +x 权限位，macOS 解压即用） ──
@@ -177,10 +176,10 @@ with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as zf
                 zf.writestr(zi, f.read(), compress_type=zipfile.ZIP_DEFLATED)
 '@
   $pyCode | & python - $Stage $Name $ZipPath
-  if ($LASTEXITCODE -ne 0) { throw "python zipfile 打包失败 (exit $LASTEXITCODE)" }
+  if ($LASTEXITCODE -ne 0) { throw "Đóng gói bằng python zipfile thất bại (exit $LASTEXITCODE)" }
 } else {
   Compress-Archive -Path (Join-Path $Stage $Name) -DestinationPath $ZipPath -CompressionLevel Optimal
 }
 $mb = [math]::Round((Get-Item $ZipPath).Length / 1MB, 2)
-Say ("[√] 出包：{0}（{1} MB，{2} 个文件）" -f $ZipPath, $mb, $pkgList.Count) 'Green'
+Say ("[√] Đã xuất gói: {0} ({1} MB, {2} tệp)" -f $ZipPath, $mb, $pkgList.Count) 'Green'
 Remove-Item $Stage -Recurse -Force -ErrorAction SilentlyContinue

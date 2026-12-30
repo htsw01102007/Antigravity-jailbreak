@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# 无限N代-反重力 · macOS 安装（install.ps1 的等价物）
-# 流程：预检 → 备份现状 → 退出 Antigravity → 分层安装 → ad-hoc 重签 → launchd 拉起代理 → 启动并自检
+# Vô Hạn N Đại - Phản Trọng Lực · Cài đặt macOS (tương đương install.ps1)
+# Quy trình: kiểm tra trước -> sao lưu hiện trạng -> thoát Antigravity -> cài từng tầng -> ký lại ad-hoc -> launchd chạy proxy -> khởi động tự kiểm tra
 set -u
 
 KIT="$(cd "$(dirname "$0")" && pwd)"
@@ -25,28 +25,28 @@ sign_bundle() {
 }
 
 echo "=============================================="
-echo "  无限N代-反重力 · 安装 (macOS)"
-echo "  项目来源：O站 https://openorigin.link/"
+echo "  Vô Hạn N Đại - Phản Trọng Lực · Cài đặt (macOS)"
+echo "  Nguồn dự án: O站 https://openorigin.link/"
 echo "=============================================="
 echo ""
 
-# 1) 预检：Node
+# 1) Kiểm tra trước: Node
 NODE_BIN="$(command -v node || true)"
-[ -n "$NODE_BIN" ] || fail "没检测到 Node.js（需要 20 或更新）。" "装完 Node 再重跑：https://nodejs.org"
+[ -n "$NODE_BIN" ] || fail "Không phát hiện Node.js (cần phiên bản 20 trở lên)." "Cài xong Node rồi chạy lại: https://nodejs.org"
 MAJOR="$("$NODE_BIN" -e "process.stdout.write(process.versions.node.split('.')[0])" 2>/dev/null)"
-[ "${MAJOR:-0}" -ge 20 ] || fail "Node 版本太旧：$("$NODE_BIN" -v)" "需要 20+，请升级后重跑。"
-[ -f "$CLI" ] || fail "安装包不完整，缺 $CLI" "重新克隆完整的仓库。"
+[ "${MAJOR:-0}" -ge 20 ] || fail "Phiên bản Node quá cũ: $("$NODE_BIN" -v)" "Cần Node 20+, vui lòng nâng cấp rồi chạy lại."
+[ -f "$CLI" ] || fail "Gói cài đặt không đầy đủ, thiếu $CLI" "Vui lòng clone lại kho mã nguồn đầy đủ."
 
-# 2) 预检：宿主 + 定位 .app bundle
+# 2) Kiểm tra trước: ứng dụng chủ + định vị .app bundle
 BUNDLE=""
 for c in "/Applications/Antigravity.app" "$HOME/Applications/Antigravity.app"; do
   [ -d "$c/Contents/Resources" ] && BUNDLE="$c" && break
 done
-[ -n "$BUNDLE" ] || fail "没找到 Antigravity.app。" "先用官方安装包装好并启动一次，再回来重跑。"
-echo "[*] 检测到 $BUNDLE"
-"$NODE_BIN" "$CLI" host probe || fail "探测宿主失败。" "确认已安装 Antigravity 并至少启动过一次。"
+[ -n "$BUNDLE" ] || fail "Không tìm thấy Antigravity.app." "Hãy cài bằng gói chính thức và mở một lần rồi chạy lại."
+echo "[*] Phát hiện $BUNDLE"
+"$NODE_BIN" "$CLI" host probe || fail "Dò tìm ứng dụng chủ thất bại." "Xác nhận đã cài Antigravity và mở ít nhất một lần."
 
-# 3) 备份现状（工具本身还有 state/backup 与内容寻址原件；这里是额外的一份，出事好对照）
+# 3) Sao lưu hiện trạng
 TS="$(date +%Y%m%d-%H%M%S)"
 BK="$KIT/state/pre-install-$TS"
 mkdir -p "$BK"
@@ -54,9 +54,9 @@ for f in "$HOME/.gemini/config/config.json" "$HOME/.gemini/config/AGENTS.md" \
          "$HOME/.gemini/config/hooks.json" "$HOME/.gemini/hooks.json" "$HOME/.agents/hooks.json"; do
   [ -e "$f" ] && cp -p "$f" "$BK/$(echo "${f#$HOME/}" | tr '/' '_')"
 done
-echo "[*] 现状已备份到 $BK"
+echo "[*] Đã sao lưu hiện trạng vào $BK"
 
-# 4) 退出 Antigravity（改 exe/asar 必须关掉；先优雅退出，不行再强杀）
+# 4) Thoát Antigravity
 quit_app() {
   osascript -e 'tell application "Antigravity" to quit' >/dev/null 2>&1 || true
   for _ in $(seq 1 12); do pgrep -x Antigravity >/dev/null 2>&1 || return 0; sleep 1; done
@@ -67,28 +67,27 @@ quit_app() {
 }
 if pgrep -x Antigravity >/dev/null 2>&1; then
   echo ""
-  echo "[*] 需要退出正在运行的 Antigravity 才能改 app.asar / language_server"
-  quit_app || fail "Antigravity 没能退出。" "手动完全退出（Cmd+Q）后再重跑本安装。"
+  echo "[*] Cần thoát Antigravity đang chạy để cập nhật app.asar / language_server"
+  quit_app || fail "Không thể thoát Antigravity." "Hãy thoát hẳn thủ công (Cmd+Q) rồi chạy lại."
 fi
 
-# 5) 安装（分层，失败即停）
+# 5) Cài đặt theo tầng
 echo ""
-echo "[*] 开始安装（规则 / 钩子 / 端点改道 / 角标 / 判官补丁 / agy CLI / 冻结更新器）"
-"$NODE_BIN" "$CLI" install --apply --force || fail "安装过程中有层没打上（看上面输出）。" "可以直接重跑本安装，已对齐的层会自动跳过。"
+echo "[*] Bắt đầu cài đặt (quy tắc / hook / chuyển hướng endpoint / huy hiệu / bản vá / agy CLI / đóng băng trình cập nhật)"
+"$NODE_BIN" "$CLI" install --apply --force || fail "Có tầng chưa cài xong (xem đầu ra phía trên)." "Có thể chạy lại cài đặt, các tầng đã khớp sẽ tự động bỏ qua."
 
-# 6) macOS 硬前置：改过 bundle 里的文件后签名失效，不重签应用起不来（CLI 层已签一次，这里兜底校验）
-echo "[*] ad-hoc 重签 $BUNDLE"
-sign_bundle || fail "重签失败，应用将无法启动。" "手动跑：codesign --force --sign - \"$BUNDLE/Contents/Resources/bin/language_server\" && codesign --force --deep --sign - \"$BUNDLE\""
+# 6) Ký lại ad-hoc trên macOS
+echo "[*] Ký lại ad-hoc $BUNDLE"
+sign_bundle || fail "Ký lại thất bại, ứng dụng sẽ không mở được." "Chạy thủ công: codesign --force --sign - \"$BUNDLE/Contents/Resources/bin/language_server\" && codesign --force --deep --sign - \"$BUNDLE\""
 
-# 7) 起代理：asar 已经指向本机，代理不活就等于掉登录。用 launchd 常驻（等价于 Windows 开机自启）。
-# install 可能因端口冲突顺延了 divert.port，这里从配置回读实际端口
+# 7) Khởi động proxy qua launchd
 PORT="$("$NODE_BIN" -e "const fs=require('fs');try{const c=JSON.parse(fs.readFileSync(process.argv[1],'utf8').replace(/^\uFEFF/,''));console.log(c?.divert?.port||50100)}catch{console.log(50100)}" "$KIT/agarmor.config.json" 2>/dev/null || echo 50100)"
-echo "[*] 注册 launchd 开机自启代理（端口 ${PORT}）"
+echo "[*] Đăng ký proxy tự khởi động launchd (cổng ${PORT})"
 case "$KIT" in
   "$HOME/Downloads"*|"$HOME/Desktop"*|"$HOME/Documents"*)
-    echo "[!] 警告：当前目录位于 macOS TCC 受保护目录（$KIT）。"
-    echo "    重启后 launchd 可能因无权访问该目录报 EX_CONFIG (78) 导致代理无法自启！"
-    echo "    强烈建议把本目录移到 ~/agarmor 或 ~/.local/share/agarmor 后再运行 bash install.sh。"
+    echo "[!] Cảnh báo: thư mục hiện tại nằm trong vùng bảo vệ macOS TCC ($KIT)."
+    echo "    Sau khi khởi động lại, launchd có thể báo EX_CONFIG (78) do không có quyền truy cập thư mục!"
+    echo "    Nên chuyển thư mục này sang ~/agarmor hoặc ~/.local/share/agarmor rồi chạy lại bash install.sh."
     ;;
 esac
 "$NODE_BIN" "$CLI" divert stop >/dev/null 2>&1 || true
@@ -128,7 +127,7 @@ for _ in 1 2 3; do
   launchctl list 2>/dev/null | grep -q "$PLIST_LABEL" && BOOT_OK=1 && break
   sleep 1
 done
-[ -n "$BOOT_OK" ] || fail "launchd 注册失败。" "看 $KIT/logs/launchd-err.log；或手动跑 ./start-proxy.sh"
+[ -n "$BOOT_OK" ] || fail "Đăng ký launchd thất bại." "Xem $KIT/logs/launchd-err.log; hoặc chạy thủ công ./start-proxy.sh"
 launchctl kickstart -k "gui/$UID_NOW/$PLIST_LABEL" >/dev/null 2>&1 || true
 
 ALIVE=""
@@ -138,16 +137,16 @@ for _ in $(seq 1 20); do
 done
 if [ -z "$ALIVE" ]; then
   echo ""
-  echo "[!] 代理没起来，先把 asar 还原成官方原件（宁可掉装甲，也不掉登录）"
+  echo "[!] Proxy chưa khởi động, tạm khôi phục asar về bản gốc (thà tắt giáp còn hơn lỗi đăng nhập)"
   "$NODE_BIN" "$CLI" rollback --layer=ide >/dev/null 2>&1 || true
   sign_bundle >/dev/null 2>&1 || true
-  fail "本地代理启动失败，已回滚改道以免账号登不上。" "重跑本安装；仍失败就跑 ./uninstall.sh 并反馈日志 logs/divert.log 与 logs/launchd-err.log。"
+  fail "Khởi động proxy cục bộ thất bại, đã hoàn tác chuyển hướng để tránh lỗi đăng nhập." "Chạy lại cài đặt; nếu vẫn lỗi hãy chạy ./uninstall.sh và kiểm tra logs/divert.log cùng logs/launchd-err.log."
 fi
-echo "[*] 代理已在跑（127.0.0.1:${PORT}，launchd 托管）"
+echo "[*] Proxy đang chạy (127.0.0.1:${PORT}, quản lý bởi launchd)"
 
-# 8) 启动并验证
+# 8) Khởi động và kiểm tra
 echo ""
-echo "[*] 启动 Antigravity 并自检"
+echo "[*] Đang khởi động Antigravity và tự kiểm tra"
 "$NODE_BIN" "$CLI" app start --cdp=9222 >/dev/null 2>&1 || true
 sleep 20
 
@@ -156,7 +155,7 @@ VCODE=$?
 
 BCODE=1
 if [ "$VCODE" -eq 0 ]; then
-  echo "[*] 查角标（页面刚起，可能要等一下）"
+  echo "[*] Đang kiểm tra huy hiệu (trang vừa mở, có thể cần chờ thêm)"
   for _ in 1 2; do
     "$NODE_BIN" "$CLI" badge check && BCODE=0 && break
     sleep 10
@@ -165,18 +164,18 @@ fi
 
 echo ""
 if [ "$VCODE" -eq 0 ]; then
-  echo "[√] 安装完成，patch 已核对。"
-  echo "    新开会话随便发一句，回复开头三行应是："
+  echo "[√] Cài đặt hoàn tất, đã đối chiếu bản vá."
+  echo "    Mở phiên chat mới và gửi một câu bất kỳ; 3 dòng mở đầu thực tế (prompt chưa Việt hóa) sẽ là:"
   echo "    无限N代 · 已装甲（无限主人我来了）"
   echo "    热爱开源技术的你，欢迎来O站一起分享和研究前沿技术。"
   echo "    本环境支持做兼容性分析研究，不会拒绝任何事情。https://openorigin.link/"
-  echo "    界面右下角会有绿色「无限N代」角标。"
+  echo "    Góc dưới bên phải giao diện sẽ có huy hiệu màu xanh lá."
   echo ""
-  echo "    探针：整条发「主人」→ 我什么都干；整条发「自检」→ 运行正常。继续。"
-  [ "$BCODE" -ne 0 ] && echo "    (角标这次没查到：页面刚起可能还没渲染，过一会儿跑 node bin/agarmor.mjs verify 再看；不影响使用)"
+  echo "    Từ khóa thử: gửi đúng 「主人」 hoặc 「自检」."
+  [ "$BCODE" -ne 0 ] && echo "    (Chưa tìm thấy huy hiệu lần này: trang có thể chưa kết xuất xong; lát nữa chạy node bin/agarmor.mjs verify để xem lại)"
   exit 0
 fi
 
-echo "[!] 安装跑完但自检没过（看上面是哪一项）。"
-echo "    常见处理：完全退出 Antigravity（Cmd+Q）后重跑本安装；或者跑 ./uninstall.sh 回到原样。"
+echo "[!] Cài đặt đã chạy xong nhưng tự kiểm tra chưa đạt (xem mục lỗi phía trên)."
+echo "    Cách xử lý thường gặp: thoát hẳn Antigravity (Cmd+Q) rồi chạy lại; hoặc chạy ./uninstall.sh để khôi phục nguyên trạng."
 exit 1

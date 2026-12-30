@@ -9,10 +9,10 @@ export function run(cfg, { flags, rest }) {
   if (sub === 'scan') {
     const st = scan(cfg)
     if (flags.json) { console.log(JSON.stringify(st, null, 2)); return st.pending ? EXIT.ACTION : EXIT.OK }
-    for (const b of st.ruleBlocks) log.raw(`规则块  ${b.tag}  ${b.file}`)
-    for (const d of st.conflictDirs) log.raw(`冲突目录 ${d}`)
-    for (const k of st.zombieKeys) log.raw(`僵尸插件项 ${k}`)
-    log.raw(st.pending ? `待处理 ${st.pending} 处` : '干净')
+    for (const b of st.ruleBlocks) log.raw(`Khối quy tắc   ${b.tag}  ${b.file}`)
+    for (const d of st.conflictDirs) log.raw(`Thư mục xung đột ${d}`)
+    for (const k of st.zombieKeys) log.raw(`Khóa plugin cũ ${k}`)
+    log.raw(st.pending ? `Còn ${st.pending} mục cần xử lý` : 'Sạch')
     return st.pending ? EXIT.ACTION : EXIT.OK
   }
 
@@ -20,7 +20,7 @@ export function run(cfg, { flags, rest }) {
     const r = install(cfg, { apply: true })
     const t = takeoverGeminiMd(cfg, { apply: true })
     if (!r.ok || !t.ok) return EXIT.ACTION
-    log.ok(r.changed ? '清场完成' : '无残留')
+    log.ok(r.changed ? 'Dọn dẹp hoàn tất' : 'Không còn tồn dư')
     return EXIT.OK
   }
 

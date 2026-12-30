@@ -28,7 +28,7 @@ function danglingHooks(cfg) {
     const p = join(dir, 'hooks.json')
     if (!existsSync(p)) continue
     const r = readHooks(p)
-    if (!r.ok) { bad.push(p + ' 解析失败'); continue }
+    if (!r.ok) { bad.push(p + ' phân tích cú pháp thất bại'); continue }
     for (const evs of Object.values(r.data || {})) {
       for (const arr of Object.values(evs || {})) {
         for (const item of [].concat(arr)) {
@@ -48,12 +48,12 @@ function danglingHooks(cfg) {
 /** 端口诊断四态：空闲 / 本机代理健康 / 第三方占用 / 系统保留（听不到也绑不上）。 */
 export async function diagnosePort(cfg, port) {
   const alive = await probeAlive(port)
-  if (alive.ok) return { state: 'own-proxy-healthy', detail: '本机代理健康（200 ok）' }
+  if (alive.ok) return { state: 'own-proxy-healthy', detail: 'Proxy cục bộ khỏe mạnh (200 ok)' }
   const l = listening(port)
-  if (l.listening) return { state: 'foreign-in-use', detail: '被其他程序占用（探活非 200 ok）' }
+  if (l.listening) return { state: 'foreign-in-use', detail: 'Đang bị chương trình khác chiếm dụng (kiểm tra không trả về 200 ok)' }
   const free = await portFree(port)
-  if (free) return { state: 'available', detail: '空闲' }
-  return { state: 'reserved-or-bind-failed', detail: '系统保留段或权限受限，端口监听不到也绑不上' }
+  if (free) return { state: 'available', detail: 'Trống' }
+  return { state: 'reserved-or-bind-failed', detail: 'Thuộc dải cổng hệ thống giữ chỗ hoặc thiếu quyền, không thể lắng nghe hay bind' }
 }
 
 export async function run(cfg, { flags }) {
@@ -61,11 +61,11 @@ export async function run(cfg, { flags }) {
   const push = (name, ok, detail = '') => items.push({ name, ok, detail })
 
   push('node>=20', Number(process.versions.node.split('.')[0]) >= 20, process.versions.node)
-  push('宿主目录', Boolean(cfg.hostRoot), cfg.hostRoot || '未找到')
+  push('Thư mục ứng dụng chủ', Boolean(cfg.hostRoot), cfg.hostRoot || 'Không tìm thấy')
   push(basename(cfg.binaryPath || '') || 'language_server', existsSync(cfg.binaryPath || ''), cfg.binaryPath || '')
   push('app.asar', existsSync(cfg.asarPath || ''), cfg.asarPath || '')
 
-  // 可写性：在 asar 同目录试写临时文件（hostRoot 缺失时不碰当前工作目录）
+  // Kiểm tra quyền ghi: thử ghi tệp tạm cùng thư mục với asar
   let writable = false
   if (cfg.asarPath || cfg.hostRoot) {
     try {
@@ -75,27 +75,27 @@ export async function run(cfg, { flags }) {
       writable = true
     } catch { writable = false }
   }
-  push('resources 可写', writable, writable ? '' : (cfg.hostRoot ? '被占用或权限不足' : '未找到宿主目录'))
+  push('Quyền ghi resources', writable, writable ? '' : (cfg.hostRoot ? 'Đang bị khóa hoặc thiếu quyền' : 'Không tìm thấy thư mục ứng dụng chủ'))
 
-  // 应用在跑 / 端口被占都是装好之后的常态，按信息项报，不算环境不合格
+  // Trạng thái ứng dụng và cổng chỉ là thông tin, không đánh giá lỗi môi trường
   const app = processRunning('Antigravity.exe')
-  push('Antigravity 状态', true, app.running ? '运行中 → 写 exe/asar 会 deferred；重启用 agarmor app restart' : '未运行 → 可直接写 exe/asar')
+  push('Trạng thái Antigravity', true, app.running ? 'Đang chạy -> ghi exe/asar sẽ tạm hoãn; khởi động lại bằng agarmor app restart' : 'Chưa chạy -> có thể ghi exe/asar trực tiếp')
   for (const port of [cfg.divert?.port ?? 50100, cfg.hud?.port ?? 50101]) {
     const d = await diagnosePort(cfg, port)
-    push(`端口 ${port}`, true, d.state + ' · ' + d.detail)
+    push(`Cổng ${port}`, true, d.state + ' · ' + d.detail)
   }
 
-  // 出站代理诊断：显式暴露 SOCKS5/PAC 忽略提示，帮助排查 #45（model unavailable）
+  // Chẩn đoán proxy đầu ra
   const eg = resolveEgress(cfg)
-  push('出站出口', true, eg.ignoredProxy
-    ? `${describeEgress(eg)}（已忽略不支持协议 ${eg.ignoredProxy}，请改用 HTTP 代理或 Clash mixed-port）`
+  push('Lối ra', true, eg.ignoredProxy
+    ? `${describeEgress(eg)} (đã bỏ qua giao thức không hỗ trợ ${eg.ignoredProxy}, hãy dùng proxy HTTP hoặc Clash mixed-port)`
     : describeEgress(eg))
 
-  // 钩子悬空：hooks.json 里 `node <路径>` 指向不存在的文件 → 每次工具调用都会挂
+  // Hook trỏ tới tệp không tồn tại
   try {
     const dangling = danglingHooks(cfg)
-    push('钩子命令可解析', dangling.length === 0, dangling.length ? dangling.slice(0, 3).join(' ; ') : '')
-  } catch (e) { push('钩子命令可解析', false, '检查失败: ' + (e?.message || e)) }
+    push('Lệnh hook phân giải được', dangling.length === 0, dangling.length ? dangling.slice(0, 3).join(' ; ') : '')
+  } catch (e) { push('Lệnh hook phân giải được', false, 'Kiểm tra thất bại: ' + (e?.message || e)) }
 
   const ok = items.every((i) => i.ok)
   if (flags.json) { console.log(JSON.stringify({ ok, items }, null, 2)); return ok ? EXIT.OK : EXIT.ACTION }

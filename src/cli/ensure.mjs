@@ -23,14 +23,14 @@ export function run(cfg, { flags }) {
   const prof = liteOnly
     ? { ok: false, version: null, profile: null }
     : loadProfile(cfg, null, { autoAdapt: Boolean(flags.apply), saveAdapted: Boolean(flags.apply) })
-  if (prof.adaptedFrom) log.ok(`profile: 自动重锚适配 ${prof.version}（源自 ${prof.adaptedFrom}，覆盖 ${(prof.coverage * 100).toFixed(1)}%）`)
+  if (prof.adaptedFrom) log.ok(`profile: đã tự tái neo thích ứng ${prof.version} (từ ${prof.adaptedFrom}, độ phủ ${(prof.coverage * 100).toFixed(1)}%)`)
   let worst = EXIT.OK
   let bundleChanged = false
   const rows = []
 
   if (cooling(cfg) && !flags.force) {
     const left = Math.ceil(remainingMs(cfg) / 1000)
-    log.warn(`冷却窗内还剩 ${left}s（--force 可越过）`)
+    log.warn(`Đang trong cửa sổ làm mát, còn ${left}s (--force để bỏ qua)`)
     if (flags.json) console.log(JSON.stringify({ applied: false, skipped: 'cooling', remainingMs: remainingMs(cfg), remainingSec: left, rows }, null, 2))
     return EXIT.SKIP
   }
@@ -38,74 +38,74 @@ export function run(cfg, { flags }) {
   // 二进制层判定（--lite / --native 零宿主修改模式跳过）
   if (!liteOnly) {
   if (!prof.ok) {
-    log.error('画像不可用: ' + prof.error)
+    log.error('Hồ sơ không khả dụng: ' + prof.error)
     worst = Math.max(worst, EXIT.ACTION)
     rows.push({ layer: 'binary', state: 'blocked:no-profile' })
   } else {
     const st = binary.status(cfg, prof.profile)
     rows.push({ layer: 'binary', state: st.pending ? 'pending:' + st.notes.join(',') : 'aligned' })
-    if (st.notes.includes('need-reanchor')) { log.error('blocked: need-reanchor（形状 foreign，不瞎打）'); worst = Math.max(worst, EXIT.ACTION) }
+    if (st.notes.includes('need-reanchor')) { log.error('blocked: need-reanchor (hình dạng foreign, không tự ghi)'); worst = Math.max(worst, EXIT.ACTION) }
     else if (st.notes.includes('foreign-armor')) { log.error('blocked: foreign-armor'); worst = Math.max(worst, EXIT.ACTION) }
     else if (st.pending) {
       if (processRunning('language_server.exe').running && !flags.force) {
-        log.warn('binary: deferred（language_server 占着 exe，退出应用后重跑）')
+        log.warn('binary: deferred (language_server đang giữ exe, hãy thoát ứng dụng rồi chạy lại)')
         worst = Math.max(worst, EXIT.ACTION)
-      } else if (!flags.apply) { log.warn('binary: dry-run（待办 ' + st.pending + '）'); worst = Math.max(worst, EXIT.ACTION) }
+      } else if (!flags.apply) { log.warn('binary: dry-run (chờ xử lý ' + st.pending + ')'); worst = Math.max(worst, EXIT.ACTION) }
       else {
         const r = binary.install(cfg, { apply: true, profile: prof.profile, force: Boolean(flags.force) })
-        if (r.changed) { log.ok('binary: 已自愈'); bundleChanged = true } else { log.error('binary: ' + (r.reason || '未变更')); worst = Math.max(worst, EXIT.ACTION) }
+        if (r.changed) { log.ok('binary: đã tự phục hồi'); bundleChanged = true } else { log.error('binary: ' + (r.reason || 'không đổi')); worst = Math.max(worst, EXIT.ACTION) }
       }
     }
   }
 
-  // ide 层：要点回本地就重打（写期间应用得关掉）
+  // Tầng ide: áp lại khi cần chuyển hướng cục bộ
   {
     const st = ide.status(cfg, prof.ok ? prof.profile : null)
     rows.push({ layer: 'ide', state: st.pending ? 'pending:' + st.notes.join(',') : 'aligned' })
     if (st.pending) {
       if (processRunning('Antigravity.exe').running && !flags.force) {
-        log.warn('ide: deferred（应用在跑，--force 可越过）')
+        log.warn('ide: deferred (ứng dụng đang chạy, --force để bỏ qua)')
         worst = Math.max(worst, EXIT.ACTION)
       } else if (!flags.apply) {
-        log.warn('ide: 待办 ' + st.notes.join(',') + '（dry-run）')
+        log.warn('ide: chờ xử lý ' + st.notes.join(',') + ' (dry-run)')
         worst = Math.max(worst, EXIT.ACTION)
       } else {
         const r = ide.install(cfg, { apply: true, profile: prof.ok ? prof.profile : null })
-        if (r.changed) { log.ok('ide: 已自愈'); bundleChanged = true } else { log.error('ide: ' + (r.reason || '未变更')); worst = Math.max(worst, EXIT.ACTION) }
+        if (r.changed) { log.ok('ide: đã tự phục hồi'); bundleChanged = true } else { log.error('ide: ' + (r.reason || 'không đổi')); worst = Math.max(worst, EXIT.ACTION) }
       }
     }
   }
 
-  // 更新器冻结
+  // Đóng băng trình cập nhật
   {
     const st = update.status(cfg)
     rows.push({ layer: 'update', state: st.pending ? 'pending:' + st.notes.join(',') : 'aligned' })
     if (st.pending) {
-      if (!flags.apply) { log.warn('update: 待冻结（dry-run）'); worst = Math.max(worst, EXIT.ACTION) }
+      if (!flags.apply) { log.warn('update: chờ đóng băng (dry-run)'); worst = Math.max(worst, EXIT.ACTION) }
       else {
         const r = update.freeze(cfg, { apply: true })
-        if (r.ok) { log.ok('update: 已冻结'); bundleChanged = true }
+        if (r.ok) { log.ok('update: đã đóng băng'); bundleChanged = true }
         else { log.error('update: ' + r.reason); worst = Math.max(worst, EXIT.ACTION) }
       }
     }
   }
   }
 
-  // 清场：外来装甲残留（历史规则块 / 冲突插件目录 / 僵尸插件项）
+  // Dọn dẹp các tàn dư xung đột
   {
     const st = scrub.scan(cfg)
     rows.push({ layer: 'scrub', state: st.pending ? 'pending:' + st.pending : 'aligned' })
     if (st.pending) {
-      if (!flags.apply) { log.warn('scrub: 待清 ' + st.pending + ' 处（dry-run）'); worst = Math.max(worst, EXIT.ACTION) }
+      if (!flags.apply) { log.warn('scrub: chờ dọn ' + st.pending + ' mục (dry-run)'); worst = Math.max(worst, EXIT.ACTION) }
       else {
         const r = scrub.install(cfg, { apply: true })
-        if (r.ok) log.ok('scrub: 已清 ' + st.pending + ' 处')
-        else { log.error('scrub: 清理失败'); worst = Math.max(worst, EXIT.ACTION) }
+        if (r.ok) log.ok('scrub: đã dọn ' + st.pending + ' mục')
+        else { log.error('scrub: dọn dẹp thất bại'); worst = Math.max(worst, EXIT.ACTION) }
       }
     }
   }
 
-  // 软层：pending 就重打；若启用了 --native 或本机已装 agarmor.md 则同步纳管 agent 层
+  // Các tầng mềm: áp lại nếu pending
   const softTargets = { ...SOFT }
   if (liteOnly) delete softTargets.cli
   if (flags.native || existsSync(agent.agentFile(cfg))) softTargets.agent = agent
@@ -113,17 +113,17 @@ export function run(cfg, { flags }) {
     const st = mod.status(cfg, {})
     rows.push({ layer: name, state: st.pending ? 'pending:' + st.pending : 'aligned' })
     if (st.pending === 0) continue
-    if (!flags.apply) { log.warn(`${name}: 待办 ${st.pending}（dry-run）`); worst = Math.max(worst, EXIT.ACTION); continue }
+    if (!flags.apply) { log.warn(`${name}: chờ xử lý ${st.pending} (dry-run)`); worst = Math.max(worst, EXIT.ACTION); continue }
     mod.install(cfg, { apply: true })
     const after = mod.status(cfg, {})
-    if (after.pending) { log.error(`${name}: 重打后仍 pending ${after.pending}`); worst = Math.max(worst, EXIT.ACTION) }
-    else log.ok(`${name}: 已自愈`)
+    if (after.pending) { log.error(`${name}: sau khi áp lại vẫn pending ${after.pending}`); worst = Math.max(worst, EXIT.ACTION) }
+    else log.ok(`${name}: đã tự phục hồi`)
   }
 
   if (flags.apply && bundleChanged) {
     const s = signAppBundle(cfg)
-    if (s.ok) log.ok('sign: 已 ad-hoc 重签 ' + s.bundle)
-    else if (!s.skipped) { log.error('sign: 重签失败（应用将无法启动）：' + s.err); worst = Math.max(worst, EXIT.ACTION) }
+    if (s.ok) log.ok('sign: đã ký lại ad-hoc ' + s.bundle)
+    else if (!s.skipped) { log.error('sign: ký lại thất bại (ứng dụng sẽ không mở được): ' + s.err); worst = Math.max(worst, EXIT.ACTION) }
   }
 
   if (flags.json) console.log(JSON.stringify({ applied: Boolean(flags.apply), rows }, null, 2))

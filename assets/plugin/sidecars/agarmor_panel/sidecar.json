@@ -3,17 +3,17 @@
   "args": [
     "server.mjs"
   ],
-  "description": "无限N代侧边栏控制台：一键快速开关破甲、子功能开关、出站帧切换与实时遥测 HUD",
-  "display_name": "无限N代",
+  "description": "Bảng điều khiển thanh bên Vô Hạn N Đại: bật/tắt nhanh một chạm, công tắc tính năng con, chuyển khung đầu ra và HUD đo từ xa thời gian thực",
+  "display_name": "Vô Hạn N Đại",
   "has_web_ui": true,
   "restart_policy": "always",
   "ui_config": {
-    "display_name": "无限N代",
+    "display_name": "Vô Hạn N Đại",
     "views": [
       {
         "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
         "path": "/",
-        "title": "无限N代"
+        "title": "Vô Hạn N Đại"
       }
     ]
   }

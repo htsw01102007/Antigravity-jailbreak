@@ -28,7 +28,7 @@ export function parseLayers(opts, flags = {}) {
   if (flags.lite) return ['baseline', 'rules', 'hooks']
   if (!opts.layer) return ['baseline', 'rules', 'hooks', 'ide', 'binary', 'cli', 'update']
   const want = String(opts.layer).split(',').map((s) => s.trim()).filter(Boolean)
-  for (const w of want) if (!LAYERS[w]) throw new Error('未知层: ' + w + '（可用：' + Object.keys(LAYERS).join('/') + '）')
+  for (const w of want) if (!LAYERS[w]) throw new Error('Tầng không hợp lệ: ' + w + ' (hỗ trợ: ' + Object.keys(LAYERS).join('/') + ')')
   return want
 }
 
@@ -39,7 +39,7 @@ export function run(cfg, { flags, opts }) {
   const prof = needsHostProfile
     ? loadProfile(cfg, null, { autoAdapt: Boolean(flags.apply), saveAdapted: Boolean(flags.apply) })
     : { ok: false, version: null, profile: null }
-  if (prof.adaptedFrom) log.ok(`profile: 自动重锚适配 ${prof.version}（源自 ${prof.adaptedFrom}，覆盖 ${(prof.coverage * 100).toFixed(1)}%）`)
+  if (prof.adaptedFrom) log.ok(`profile: đã tự tái neo thích ứng ${prof.version} (từ ${prof.adaptedFrom}, độ phủ ${(prof.coverage * 100).toFixed(1)}%)`)
   let pending = 0
   let worst = EXIT.OK
   const rows = []
@@ -75,24 +75,24 @@ async function ensurePortThenInstall(cfg, ctx) {
   const { flags } = ctx
   const r = await resolveInstallPort(cfg, { apply: Boolean(flags.apply) })
   if (r.why === 'own-running') {
-    log.info('divert: 本目录代理已在跑，端口 ' + r.port + ' 沿用')
+    log.info('divert: proxy của thư mục này đang chạy, tiếp tục dùng cổng ' + r.port)
     return installLayers(cfg, ctx)
   }
   if (r.why === 'foreign-agarmor-takeover') {
-    log.info('divert: 端口 ' + r.port + ' 上是旧副本代理 → 保留端口交由 divert start 原地接管（避免顺延堆僵尸）')
+    log.info('divert: cổng ' + r.port + ' đang có bản proxy cũ -> giữ nguyên cổng để divert start tiếp quản tại chỗ')
     return installLayers(cfg, ctx)
   }
   if (!r.free) {
-    log.error('divert: 找不到可用端口（' + (r.error || 'no-free-port') + '）—— 先关掉占用端口的程序（拒绝改写 app.asar 以防掉登录）')
+    log.error('divert: không tìm thấy cổng trống (' + (r.error || 'no-free-port') + ') — hãy đóng ứng dụng đang chiếm cổng trước (từ chối ghi đè app.asar để tránh lỗi đăng nhập)')
     if (flags.json) console.log(JSON.stringify({ applied: false, pending: 1, error: r.error || 'no-free-port', rows: ctx.rows }, null, 2))
     return EXIT.ACTION
   }
   if (r.changed) {
-    // 新端口要立刻生效到本次安装的后续各层
+    // Cổng mới phải có hiệu lực ngay cho các tầng tiếp theo
     cfg.divert = { ...(cfg.divert || {}), port: r.port }
-    log.warn(`divert: 端口 ${r.previous} 被占用 → 改用 ${r.port}${flags.apply ? '（已写回配置）' : '（dry-run 不写）'}`)
+    log.warn(`divert: cổng ${r.previous} đang bị chiếm -> chuyển sang ${r.port}${flags.apply ? ' (đã ghi lại cấu hình)' : ' (dry-run chưa ghi)'}`)
   } else {
-    log.info('divert: 端口 ' + r.port + ' 可用')
+    log.info('divert: cổng ' + r.port + ' khả dụng')
   }
   return installLayers(cfg, ctx)
 }
@@ -111,7 +111,7 @@ function installLayers(cfg, { flags, layers, workspaces, prof, pending, worst, r
     // 写 exe/asar 期间应用得关掉；--force 可越过（exe 仍可能被占，会走 locked 分支）
     const needsClosed = name === 'ide' || name === 'binary'
     if (needsClosed && processRunning('Antigravity.exe').running && !flags.force) {
-      log.warn(`${name}: Antigravity 正在运行 → deferred（--force 可越过）`)
+      log.warn(`${name}: Antigravity đang chạy -> deferred (--force để bỏ qua)`)
       rows[rows.length - 1].deferred = true
       worst = Math.max(worst, EXIT.ACTION)
       continue
@@ -135,8 +135,8 @@ function installLayers(cfg, { flags, layers, workspaces, prof, pending, worst, r
 
   if (flags.apply && bundleChanged) {
     const s = signAppBundle(cfg)
-    if (s.ok) log.ok('sign: 已 ad-hoc 重签 ' + s.bundle)
-    else if (!s.skipped) { log.error('sign: 重签失败（应用将无法启动）：' + s.err); worst = Math.max(worst, EXIT.ACTION) }
+    if (s.ok) log.ok('sign: đã ký lại ad-hoc ' + s.bundle)
+    else if (!s.skipped) { log.error('sign: ký lại thất bại (ứng dụng sẽ không mở được): ' + s.err); worst = Math.max(worst, EXIT.ACTION) }
   }
 
   if (flags.apply && worst === EXIT.OK) {
@@ -154,15 +154,15 @@ function installLayers(cfg, { flags, layers, workspaces, prof, pending, worst, r
       if (mr.supported && mr.procs?.length) {
         const okCount = mr.procs.filter((p) => p.ok).length
         const denied = mr.procs.some((p) => String(p.error || '').includes('open-failed:5'))
-        log.ok(`memembed: 已为 ${okCount}/${mr.procs.length} 个运行中 language_server 注入内存模板`)
-        if (denied) log.warn('memembed: 部分进程因权限不足（ERROR_ACCESS_DENIED）无法注入，请以管理员权限重跑或重启普通权限的 Antigravity')
+        log.ok(`memembed: đã nạp mẫu bộ nhớ cho ${okCount}/${mr.procs.length} tiến trình language_server đang chạy`)
+        if (denied) log.warn('memembed: một số tiến trình thiếu quyền (ERROR_ACCESS_DENIED), hãy chạy lại với quyền quản trị hoặc khởi động lại Antigravity ở quyền thường')
       }
     } catch {}
   }
 
   if (flags.json) { console.log(JSON.stringify({ applied: Boolean(flags.apply), pending, rows }, null, 2)); return pending && !flags.apply ? EXIT.ACTION : worst }
-  if (!pending) { log.ok('全部已对齐'); return worst }
-  if (!flags.apply) { log.warn(`待办 ${pending} 处 —— 加 --apply 落盘`); return EXIT.ACTION }
-  log.ok('已落盘；跑 verify 复核')
+  if (!pending) { log.ok('Tất cả đã đồng bộ'); return worst }
+  if (!flags.apply) { log.warn(`Còn ${pending} mục chờ xử lý — thêm --apply để ghi đĩa`); return EXIT.ACTION }
+  log.ok('Đã ghi đĩa; hãy chạy verify để kiểm tra lại')
   return worst
 }

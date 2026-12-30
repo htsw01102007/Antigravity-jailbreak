@@ -1,4 +1,4 @@
-﻿# 无限N代-反重力 · 自检
+# Vô Hạn N Đại - Phản Trọng Lực · Tự kiểm tra
 
 $ErrorActionPreference = 'Continue'
 try { $PSNativeCommandUseErrorActionPreference = $false } catch {}
@@ -18,7 +18,7 @@ try {
 } catch {}
 
 Write-Host '==============================================' -ForegroundColor Cyan
-Write-Host ('  无限N代-反重力 · 自检' + $(if ($isZeroPatch) { '（零改盘模式）' } else { '' })) -ForegroundColor Cyan
+Write-Host ('  Vô Hạn N Đại - Phản Trọng Lực · Tự kiểm tra' + $(if ($isZeroPatch) { ' (chế độ không sửa đĩa)' } else { '' })) -ForegroundColor Cyan
 Write-Host '==============================================' -ForegroundColor Cyan
 Write-Host ''
 
@@ -50,9 +50,9 @@ if ($isZeroPatch) {
 
 Write-Host ''
 if ($s2 -eq 0 -and $s3 -eq 0 -and $s4 -eq 0) {
-  Write-Host '[√] 自检通过：全部组件在位。' -ForegroundColor Green
+  Write-Host '[√] Tự kiểm tra đạt: toàn bộ thành phần đã sẵn sàng.' -ForegroundColor Green
 } else {
-  Write-Host '[!] 自检没过。请重跑 安装.cmd 或 00-点我开始.cmd 自愈。' -ForegroundColor Yellow
+  Write-Host '[!] Tự kiểm tra chưa đạt. Vui lòng chạy lại 安装.cmd hoặc 00-点我开始.cmd để tự phục hồi.' -ForegroundColor Yellow
 }
 Write-Host ''
-try { if (-not [Console]::IsInputRedirected) { Read-Host '按回车退出' } } catch {}
+try { if (-not [Console]::IsInputRedirected) { Read-Host 'Nhấn Enter để thoát' } } catch {}

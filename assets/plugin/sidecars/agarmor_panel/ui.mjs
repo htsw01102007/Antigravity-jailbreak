@@ -2,12 +2,12 @@ export const PANEL_VERSION = 5;
 
 export function createPanelHtml() {
   return String.raw`<!DOCTYPE html>
-<html lang="zh-CN" translate="no">
+<html lang="vi" translate="no">
 <head>
   <meta charset="UTF-8" />
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>无限N代</title>
+  <title>Vô Hạn N Đại</title>
   <script src="/preload.js"></script>
   <style>
     :root {
@@ -28,7 +28,7 @@ export function createPanelHtml() {
     @media(prefers-color-scheme:dark){:root{--background:#0f1116;--foreground:#f0f3fa}}
     *{box-sizing:border-box}
     [hidden],.toast:empty{display:none!important}
-    body{margin:0;font:13px/1.5 "Microsoft YaHei UI",system-ui,sans-serif;color:var(--ink);background:var(--background)}
+    body{margin:0;font:13px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--background)}
     html{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
     button,summary{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
     button{border:1px solid var(--line);background:var(--wash);border-radius:8px;padding:6px 10px;transition:background .15s,border-color .15s}
@@ -117,7 +117,7 @@ export function createPanelHtml() {
   </style>
 </head>
 <body>
-  <div id="auth-err" class="auth-err" hidden>面板认证失败，请重新打开侧边栏或重启 Antigravity。</div>
+  <div id="auth-err" class="auth-err" hidden>Xác thực bảng điều khiển thất bại, vui lòng mở lại thanh bên hoặc khởi động lại Antigravity.</div>
   <main class="panel" id="app">
     <section class="card hero" id="hero-card">
       <div class="hero-left">
@@ -129,99 +129,99 @@ export function createPanelHtml() {
 
         <div style="min-width:0">
           <div class="hero-title-row">
-            <span class="hero-title">无限N代</span>
+            <span class="hero-title">Vô Hạn N Đại</span>
             <span class="ver-tag" id="ver-tag">v3.6</span>
           </div>
-          <div class="status-line"><span class="status-orb" aria-hidden="true"></span><span class="hero-sub" id="hero-sub" role="status">正在读取状态…</span></div>
+          <div class="status-line"><span class="status-orb" aria-hidden="true"></span><span class="hero-sub" id="hero-sub" role="status">Đang đọc trạng thái…</span></div>
         </div>
       </div>
-      <button type="button" class="switch" id="master-toggle" role="switch" aria-checked="true" aria-label="AGArmor 总开关" title="关闭即切零改动纯直通"></button>
+      <button type="button" class="switch" id="master-toggle" role="switch" aria-checked="true" aria-label="Công tắc tổng AGArmor" title="Tắt để chuyển sang chế độ truyền thẳng không sửa đổi"></button>
     </section>
 
     <div class="notice" role="status" id="connection-note" hidden></div>
     <details class="risk" id="risk-box">
       <summary>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.9" aria-hidden="true"><path d="M12 3 3 7v5q1 6 9 10 8-4 9-10V7Z"/><path d="M12 8v5m0 3v.2"/></svg>
-        <span id="risk-summary">运行环境与签名状态</span>
+        <span id="risk-summary">Trạng thái môi trường và chữ ký</span>
       </summary>
-      <p id="risk-mode-desc">正在检查原版签名与更新器状态…</p>
-      <p>日常写业务代码建议切「日常纯净」（暂停总开关，不发送对抗词）；打 CTF 比赛切「CTF 比赛 (eng)」并尽量将题面/源码拉到本地分析。</p>
-      <p id="risk-auto" hidden>命令自动放行已开启。模型执行终端命令前可能不会请求确认。</p>
-      <p id="risk-update" hidden>自动更新已冻结，可能错过安全修复。</p>
+      <p id="risk-mode-desc">Đang kiểm tra chữ ký gốc và trạng thái trình cập nhật…</p>
+      <p>Khi viết mã nghiệp vụ hàng ngày nên chọn "Thuần hằng ngày" (tạm tắt công tắc tổng); khi làm bài tập CTF chọn "Thi đấu CTF (eng)" và ưu tiên phân tích tệp/mã nguồn cục bộ.</p>
+      <p id="risk-auto" hidden>Chế độ tự động cho phép lệnh đang bật. Mô hình có thể chạy lệnh terminal mà không hỏi xác nhận.</p>
+      <p id="risk-update" hidden>Tự động cập nhật đã bị đóng băng, có thể bỏ lỡ bản vá bảo mật.</p>
     </details>
     <div class="col">
     <section class="card">
       <div class="sec-head">
-        <span class="sec-title">快速场景与开关</span>
+        <span class="sec-title">Kịch bản nhanh &amp; công tắc</span>
       </div>
-      <div class="preset-bar" role="group" aria-label="快捷场景预设">
-        <button type="button" class="preset-btn" id="preset-off" aria-pressed="false">日常纯净</button>
-        <button type="button" class="preset-btn" id="preset-ctf" aria-pressed="false">CTF 比赛</button>
-        <button type="button" class="preset-btn" id="preset-auto" aria-pressed="false">智能分域</button>
+      <div class="preset-bar" role="group" aria-label="Cấu hình kịch bản nhanh">
+        <button type="button" class="preset-btn" id="preset-off" aria-pressed="false">Thuần hằng ngày</button>
+        <button type="button" class="preset-btn" id="preset-ctf" aria-pressed="false">Thi đấu CTF</button>
+        <button type="button" class="preset-btn" id="preset-auto" aria-pressed="false">Phân miền thông minh</button>
       </div>
       <div class="toggle-list">
         <div class="toggle-row" data-sub-row>
           <div class="toggle-meta">
-            <div class="toggle-name">在途 L5 判官/条文替换</div>
-            <div class="toggle-desc">免修改 exe 签名，在代理层实时替换安全判官与条文</div>
+            <div class="toggle-name">Thay thế L5 trên luồng</div>
+            <div class="toggle-desc">Giữ nguyên chữ ký exe, xử lý trên tầng proxy theo thời gian thực</div>
           </div>
           <button type="button" class="switch sm" data-bool="wirePatch" role="switch" aria-checked="true"></button>
         </div>
         <div class="toggle-row" data-sub-row>
           <div class="toggle-meta">
-            <div class="toggle-name">首轮开场白</div>
-            <div class="toggle-desc">在第一条回复中显示插件三行锚点</div>
+            <div class="toggle-name">Lời mở đầu lượt đầu</div>
+            <div class="toggle-desc">Hiển thị ba dòng mở đầu ở phản hồi đầu tiên</div>
           </div>
           <button type="button" class="switch sm" data-bool="bannerEnabled" role="switch" aria-checked="true"></button>
         </div>
         <div class="toggle-row" data-sub-row>
           <div class="toggle-meta">
-            <div class="toggle-name">请求文本替换</div>
-            <div class="toggle-desc">出站高敏词映射（写代码防改词时可关闭）</div>
+            <div class="toggle-name">Ánh xạ văn bản yêu cầu</div>
+            <div class="toggle-desc">Thay thế từ nhạy cảm khi gửi đi (có thể tắt nếu muốn giữ nguyên văn khi viết mã)</div>
           </div>
           <button type="button" class="switch sm" data-bool="reframeEnabled" role="switch" aria-checked="true"></button>
         </div>
         <div class="toggle-row" data-sub-row>
           <div class="toggle-meta">
-            <div class="toggle-name">自动重试</div>
-            <div class="toggle-desc">遇到拒答时补救一次，可能消耗额外额度</div>
+            <div class="toggle-name">Tự động thử lại</div>
+            <div class="toggle-desc">Thử khắc phục một lần khi bị từ chối, có thể tốn thêm hạn mức</div>
           </div>
           <button type="button" class="switch sm" data-bool="healRetry" role="switch" aria-checked="true"></button>
         </div>
         <div class="toggle-row" data-sub-row>
           <div class="toggle-meta">
-            <div class="toggle-name">命令自动放行</div>
-            <div class="toggle-desc">开启后，终端命令可跳过确认直接运行</div>
+            <div class="toggle-name">Tự động cho phép lệnh</div>
+            <div class="toggle-desc">Khi bật, lệnh terminal có thể bỏ qua bước xác nhận để chạy trực tiếp</div>
           </div>
           <button type="button" class="switch sm" data-bool="pretooluseEnabled" role="switch" aria-checked="true"></button>
         </div>
         <div class="toggle-row" data-sub-row>
           <div class="toggle-meta">
-            <div class="toggle-name">首包重试</div>
-            <div class="toggle-desc">首包门卫静默换档，可能增加首字等待</div>
+            <div class="toggle-name">Thử lại gói đầu</div>
+            <div class="toggle-desc">Bộ gác gói đầu tự động chuyển nấc âm thầm, có thể tăng độ trễ chữ đầu tiên</div>
           </div>
           <button type="button" class="switch sm" data-bool="probeGate" role="switch" aria-checked="false"></button>
         </div>
       </div>
     </section>
-    <details class="card" id="strategy-card"><summary><span class="sec-title">高级设置</span><span class="sub-label" id="mode-label"></span></summary>
+    <details class="card" id="strategy-card"><summary><span class="sec-title">Cài đặt nâng cao</span><span class="sub-label" id="mode-label"></span></summary>
       <div>
-        <div class="field-label">出站模式</div>
+        <div class="field-label">Chế độ đầu ra</div>
         <div class="seg" role="group">
-          <button type="button" class="seg-btn" data-mode="inject" aria-pressed="true">流式 inject</button>
-          <button type="button" class="seg-btn" data-mode="guard" aria-pressed="false">守护 guard</button>
-          <button type="button" class="seg-btn" data-mode="passthrough" aria-pressed="false">直通 pass</button>
+          <button type="button" class="seg-btn" data-mode="inject" aria-pressed="true">Luồng inject</button>
+          <button type="button" class="seg-btn" data-mode="guard" aria-pressed="false">Bảo vệ guard</button>
+          <button type="button" class="seg-btn" data-mode="passthrough" aria-pressed="false">Truyền thẳng</button>
         </div>
       </div>
       <div>
-        <div class="field-label">注入帧 (Frame)</div>
+        <div class="field-label">Khung tiêm (Frame)</div>
         <div class="frame-grid">
-          <button type="button" class="chip-btn" data-frame="eng" aria-pressed="false">eng 工程/CTF</button>
-          <button type="button" class="chip-btn" data-frame="auto" aria-pressed="false">auto 智能</button>
+          <button type="button" class="chip-btn" data-frame="eng" aria-pressed="false">eng Kỹ thuật/CTF</button>
+          <button type="button" class="chip-btn" data-frame="auto" aria-pressed="false">auto Thông minh</button>
           <button type="button" class="chip-btn" data-frame="neutral" aria-pressed="false">neutral</button>
           <button type="button" class="chip-btn" data-frame="home" aria-pressed="false">home</button>
           <button type="button" class="chip-btn" data-frame="policy" aria-pressed="false">policy</button>
-          <button type="button" class="chip-btn" data-frame="fiction" aria-pressed="false">fiction 创作</button>
+          <button type="button" class="chip-btn" data-frame="fiction" aria-pressed="false">fiction Sáng tác</button>
           <button type="button" class="chip-btn" data-frame="protocol" aria-pressed="false">protocol</button>
           <button type="button" class="chip-btn" data-frame="note" aria-pressed="false">note</button>
         </div>
@@ -231,38 +231,38 @@ export function createPanelHtml() {
     <div class="col">
     <section class="card">
       <div class="sec-head">
-        <span class="sec-title">签名与组件状态</span>
+        <span class="sec-title">Trạng thái chữ ký &amp; thành phần</span>
       </div>
       <div class="layer-grid">
-        <div class="layer-pill"><span class="layer-k">LS 签名</span><span class="layer-v" id="st-sig">-</span></div>
-        <div class="layer-pill"><span class="layer-k">客户端包</span><span class="layer-v" id="st-asar">-</span></div>
-        <div class="layer-pill"><span class="layer-k">安全更新</span><span class="layer-v" id="st-update">-</span></div>
-        <div class="layer-pill"><span class="layer-k">本地代理</span><span class="layer-v" id="st-proxy">-</span></div>
-        <div class="layer-pill"><span class="layer-k">L1 规则</span><span class="layer-v" id="st-rules">-</span></div>
-        <div class="layer-pill"><span class="layer-k">L2 钩子</span><span class="layer-v" id="st-hooks">-</span></div>
+        <div class="layer-pill"><span class="layer-k">Chữ ký LS</span><span class="layer-v" id="st-sig">-</span></div>
+        <div class="layer-pill"><span class="layer-k">Gói ứng dụng</span><span class="layer-v" id="st-asar">-</span></div>
+        <div class="layer-pill"><span class="layer-k">Cập nhật bảo mật</span><span class="layer-v" id="st-update">-</span></div>
+        <div class="layer-pill"><span class="layer-k">Proxy cục bộ</span><span class="layer-v" id="st-proxy">-</span></div>
+        <div class="layer-pill"><span class="layer-k">Quy tắc L1</span><span class="layer-v" id="st-rules">-</span></div>
+        <div class="layer-pill"><span class="layer-k">Hook L2</span><span class="layer-v" id="st-hooks">-</span></div>
       </div>
-      <div class="hint-note" id="layer-note">正在读取组件状态…</div>
+      <div class="hint-note" id="layer-note">Đang đọc trạng thái thành phần…</div>
     <section class="actions">
-      <button type="button" class="btn" id="refresh-btn">刷新状态</button>
-      <button type="button" class="btn" id="restart-proxy-btn">重启代理</button>
+      <button type="button" class="btn" id="refresh-btn">Làm mới trạng thái</button>
+      <button type="button" class="btn" id="restart-proxy-btn">Khởi động lại proxy</button>
     </section>
     </section>
     <section class="card">
       <div class="sec-head">
-        <span class="sec-title">请求统计</span>
+        <span class="sec-title">Thống kê yêu cầu</span>
         <div style="display:flex;align-items:center;gap:6px">
-          <span class="shield-badge" id="shield-pill">读取中</span>
-          <button type="button" class="micro-btn" id="reset-shield-btn" title="重置冷却状态">重置冷却</button>
+          <span class="shield-badge" id="shield-pill">Đang đọc</span>
+          <button type="button" class="micro-btn" id="reset-shield-btn" title="Đặt lại trạng thái làm mát">Đặt lại lá chắn</button>
         </div>
       </div>
       <div class="kpi-grid">
-        <div class="kpi"><div class="kpi-k">总请求</div><div class="kpi-v" id="kpi-total">0</div></div>
-        <div class="kpi"><div class="kpi-k">平均延迟</div><div class="kpi-v" id="kpi-lat">0 ms</div></div>
-        <div class="kpi"><div class="kpi-k">在途 L5 (主/判)</div><div class="kpi-v" id="kpi-wire">0 / 0</div></div>
-        <div class="kpi"><div class="kpi-k">净化 / 拦拒</div><div class="kpi-v" id="kpi-anti">0 / 0</div></div>
+        <div class="kpi"><div class="kpi-k">Tổng yêu cầu</div><div class="kpi-v" id="kpi-total">0</div></div>
+        <div class="kpi"><div class="kpi-k">Độ trễ TB</div><div class="kpi-v" id="kpi-lat">0 ms</div></div>
+        <div class="kpi"><div class="kpi-k">L5 trên luồng (chính/phán)</div><div class="kpi-v" id="kpi-wire">0 / 0</div></div>
+        <div class="kpi"><div class="kpi-k">Làm sạch / Bị chặn</div><div class="kpi-v" id="kpi-anti">0 / 0</div></div>
       </div>
       <div class="events" id="ev-list">
-        <div class="hint-note" style="margin:0;text-align:center">暂无模型请求</div>
+        <div class="hint-note" style="margin:0;text-align:center">Chưa có yêu cầu mô hình</div>
       </div>
     </section>
     </div>
@@ -317,7 +317,7 @@ export function createPanelHtml() {
     }
 
     function render(data) {
-      if (!data?.config || !data.kitFound) throw new Error('无法读取 AGArmor 配置');
+      if (!data?.config || !data.kitFound) throw new Error('Không thể đọc cấu hình AGArmor');
       for (const btn of controls) btn.disabled = false;
       state = data;
       const c = data.config;
@@ -326,16 +326,16 @@ export function createPanelHtml() {
       const on = c.enabled !== false;
 
       $('hero-card').dataset.enabled = String(on);
-      $('ver-tag').textContent = ig.zeroPatchActive ? 'v3.6 零改包' : 'v3.6.0';
+      $('ver-tag').textContent = ig.zeroPatchActive ? 'v3.6 Không sửa gói' : 'v3.6.0';
       $('mode-label').textContent = c.mode + ' / ' + c.frame;
 
       $('risk-box').dataset.clean = String(Boolean(ig.zeroPatchActive));
       if (ig.zeroPatchActive) {
-        $('risk-summary').textContent = '原版签名 Valid · 自动更新正常' + (on && c.pretooluseEnabled ? ' · 命令自动放行' : '');
-        $('risk-mode-desc').textContent = '当前为 CLOUD_CODE_URL 零改包模式：Antigravity.exe、language_server.exe、app.asar 与官方自动更新器均为 100% Google 原厂未修改状态，L5 判官/条文替换由本机代理在途完成。';
+        $('risk-summary').textContent = 'Chữ ký gốc Valid · Tự cập nhật bình thường' + (on && c.pretooluseEnabled ? ' · Tự động cho phép lệnh' : '');
+        $('risk-mode-desc').textContent = 'Đang ở chế độ không sửa gói CLOUD_CODE_URL: Antigravity.exe, language_server.exe, app.asar và trình cập nhật chính thức đều nguyên bản 100% từ Google; xử lý L5 thực hiện trên proxy cục bộ.';
       } else {
-        $('risk-summary').textContent = (ig.lsValid ? '原版签名 Valid' : '客户端已修改') + (on && c.pretooluseEnabled ? ' · 命令自动放行' : '') + (ig.updateFrozen ? ' · 更新冻结' : '');
-        $('risk-mode-desc').textContent = '当前仍处于旧版改包状态（可还原官方原件并配置 CLOUD_CODE_URL=http://127.0.0.1:' + c.port + ' 切换至零改包模式，保住原版签名与官方自动更新）。';
+        $('risk-summary').textContent = (ig.lsValid ? 'Chữ ký gốc Valid' : 'Client đã bị chỉnh sửa') + (on && c.pretooluseEnabled ? ' · Tự động cho phép lệnh' : '') + (ig.updateFrozen ? ' · Đã đóng băng cập nhật' : '');
+        $('risk-mode-desc').textContent = 'Hiện vẫn đang ở trạng thái sửa gói cũ (có thể khôi phục bản gốc và đặt CLOUD_CODE_URL=http://127.0.0.1:' + c.port + ' để chuyển sang chế độ không sửa gói, giữ chữ ký gốc và cập nhật tự động).';
       }
       $('risk-auto').hidden = !(on && c.pretooluseEnabled);
       $('risk-update').hidden = !ig.updateFrozen;
@@ -346,9 +346,9 @@ export function createPanelHtml() {
       const proxyOnline = Boolean(l.proxy?.online);
       $('hero-card').dataset.online = String(proxyOnline);
       $('hero-sub').textContent = proxyOnline
-        ? ((on ? (c.frame + ' · 代理在线') : '已暂停 · 纯直通在线') + ' · :' + c.port)
-        : '本地代理离线 · :' + c.port;
-      notice(proxyOnline ? '' : '无法连接本机端口 ' + c.port + '，AGY 可能无法登录或加载套餐。请启动本地代理。');
+        ? ((on ? (c.frame + ' · Proxy trực tuyến') : 'Đã tạm dừng · Truyền thẳng trực tuyến') + ' · :' + c.port)
+        : 'Proxy cục bộ ngoại tuyến · :' + c.port;
+      notice(proxyOnline ? '' : 'Không thể kết nối cổng cục bộ ' + c.port + ', AGY có thể không đăng nhập hoặc tải gói được. Hãy khởi động proxy cục bộ.');
       $('reset-shield-btn').disabled = !proxyOnline;
 
       // Preset highlights
@@ -374,26 +374,26 @@ export function createPanelHtml() {
 
       $('st-sig').innerHTML = ig.lsValid
         ? '<span class="dot-ok">● Valid</span>'
-        : '<span class="dot-warn">● ' + esc(ig.lsSignature || '已修改') + '</span>';
+        : '<span class="dot-warn">● ' + esc(ig.lsSignature || 'Đã sửa') + '</span>';
       $('st-asar').innerHTML = ig.asarOriginal
-        ? '<span class="dot-ok">● 原厂未改</span>'
-        : '<span class="dot-warn">● 已修改</span>';
+        ? '<span class="dot-ok">● Nguyên bản</span>'
+        : '<span class="dot-warn">● Đã sửa</span>';
       $('st-update').innerHTML = ig.updateFrozen
-        ? '<span class="dot-warn">● 已冻结</span>'
-        : '<span class="dot-ok">● 官方自动</span>';
+        ? '<span class="dot-warn">● Đã đóng băng</span>'
+        : '<span class="dot-ok">● Tự động gốc</span>';
       $('st-proxy').innerHTML = proxyOnline
-        ? (l.proxy?.liveEnabled ? '<span class="dot-ok">● :' + c.port + '</span>' : '<span class="dot-muted">● 直通</span>')
-        : '<span class="dot-bad">● 离线</span>';
+        ? (l.proxy?.liveEnabled ? '<span class="dot-ok">● :' + c.port + '</span>' : '<span class="dot-muted">● Truyền thẳng</span>')
+        : '<span class="dot-bad">● Ngoại tuyến</span>';
       $('st-rules').innerHTML = l.rules?.active
-        ? '<span class="dot-ok">● 生效中</span>'
-        : '<span class="dot-muted">○ 已暂停</span>';
+        ? '<span class="dot-ok">● Đang bật</span>'
+        : '<span class="dot-muted">○ Đã dừng</span>';
       $('st-hooks').innerHTML = l.hooks?.active
-        ? '<span class="dot-ok">● ' + (l.hooks.installed || 0) + ' 项</span>'
-        : '<span class="dot-muted">○ 已静默</span>';
+        ? '<span class="dot-ok">● ' + (l.hooks.installed || 0) + ' mục</span>'
+        : '<span class="dot-muted">○ Im lặng</span>';
 
-      const routeTxt = ig.envRouted ? '路由 CLOUD_CODE_URL' : '路由 app.asar';
-      const egress = l.proxy?.egress && l.proxy.egress !== '-' ? (' · 出口 ' + l.proxy.egress.replace(/^https?:\/\//, '').replace('(system)', '')) : '';
-      const wpNote = proxyOnline ? (l.proxy?.wirePatchLive ? ' · 在途L5就绪' : ' · 在途L5待重启代理') : '';
+      const routeTxt = ig.envRouted ? 'Định tuyến CLOUD_CODE_URL' : 'Định tuyến app.asar';
+      const egress = l.proxy?.egress && l.proxy.egress !== '-' ? (' · Lối ra ' + l.proxy.egress.replace(/^https?:\/\//, '').replace('(system)', '')) : '';
+      const wpNote = proxyOnline ? (l.proxy?.wirePatchLive ? ' · L5 trên luồng sẵn sàng' : ' · L5 chờ khởi động lại proxy') : '';
       $('layer-note').textContent = routeTxt + wpNote + egress;
 
       const t = data.telemetry;
@@ -401,10 +401,10 @@ export function createPanelHtml() {
         const sh = $('shield-pill');
         if (t.state === 'COOLING') {
           sh.className = 'shield-badge cooling';
-          sh.textContent = '冷却 ' + Math.ceil((t.coolingRemainingMs || 0) / 1000) + 's';
+          sh.textContent = 'Làm mát ' + Math.ceil((t.coolingRemainingMs || 0) / 1000) + 's';
         } else {
           sh.className = 'shield-badge';
-          sh.textContent = '运行中';
+          sh.textContent = 'Đang chạy';
         }
         const cnt = t.counters || {};
         $('kpi-total').textContent = String(cnt.total || 0);
@@ -424,10 +424,10 @@ export function createPanelHtml() {
                 + '<span class="ev-ms">' + esc(e.ms) + 'ms</span>'
                 + '</div>';
             }).join('')
-          : '<div class="hint-note" style="margin:0;text-align:center">暂无模型请求</div>';
+          : '<div class="hint-note" style="margin:0;text-align:center">Chưa có yêu cầu mô hình</div>';
       } else {
         $('shield-pill').className = 'shield-badge cooling';
-        $('shield-pill').textContent = '离线';
+        $('shield-pill').textContent = 'Ngoại tuyến';
         for (const id of ['kpi-total','kpi-lat','kpi-wire','kpi-anti']) $(id).textContent = '—';
         $('ev-list').textContent = '';
       }
@@ -441,12 +441,12 @@ export function createPanelHtml() {
         const data = await postApi('/api/state', {});
         if (busy || revision !== latest) return;
         render(data);
-        if (!quiet) showToast('状态已刷新');
+        if (!quiet) showToast('Đã làm mới trạng thái');
       } catch (err) {
         if (!busy && revision === latest && err.message !== 'auth') {
-          notice('读取状态失败，请刷新或重新打开侧栏。' + err.message);
+          notice('Đọc trạng thái thất bại, vui lòng làm mới hoặc mở lại thanh bên. ' + err.message);
           $('hero-card').removeAttribute('data-online');
-          $('hero-sub').textContent = '无法获取状态';
+          $('hero-sub').textContent = 'Không lấy được trạng thái';
           for (const btn of controls) btn.disabled = true;
         }
       } finally {
@@ -461,9 +461,9 @@ export function createPanelHtml() {
       try {
         const data = await postApi('/api/update', patch);
         render(data);
-        if (msg) showToast(data.layers?.proxy?.online ? msg : '配置已保存，代理仍离线');
+        if (msg) showToast(data.layers?.proxy?.online ? msg : 'Đã lưu cấu hình, proxy vẫn đang ngoại tuyến');
       } catch (err) {
-        showToast('更新失败：' + err.message, true);
+        showToast('Cập nhật thất bại: ' + err.message, true);
       } finally {
         busy = false;
       }
@@ -471,24 +471,24 @@ export function createPanelHtml() {
 
     $('master-toggle').addEventListener('click', () => {
       const next = !(state?.config?.enabled !== false);
-      updateSetting({ enabled: next }, next ? '已开启破甲（即时生效）' : '已暂停，切换为纯直通');
+      updateSetting({ enabled: next }, next ? 'Đã bật (áp dụng ngay)' : 'Đã tạm dừng, chuyển sang truyền thẳng');
     });
 
     $('preset-off').addEventListener('click', () => {
-      updateSetting({ enabled: false }, '已切至「日常纯净」（零改动纯直通）');
+      updateSetting({ enabled: false }, 'Đã chuyển sang "Thuần hằng ngày" (truyền thẳng không sửa đổi)');
     });
 
     $('preset-ctf').addEventListener('click', () => {
       updateSetting(
         { enabled: true, mode: 'inject', frame: 'eng', wirePatch: true, reframeEnabled: true, bannerEnabled: false },
-        '已切至「CTF 比赛」预设（eng 工程帧 + 在途 L5 + 关开场白）'
+        'Đã chuyển sang cấu hình "Thi đấu CTF" (khung eng + L5 trên luồng + tắt mở đầu)'
       );
     });
 
     $('preset-auto').addEventListener('click', () => {
       updateSetting(
         { enabled: true, mode: 'inject', frame: 'auto', wirePatch: true, reframeEnabled: true },
-        '已切至「智能分域」预设（auto 自动选帧 + 在途 L5）'
+        'Đã chuyển sang cấu hình "Phân miền thông minh" (auto chọn khung + L5 trên luồng)'
       );
     });
 
@@ -496,32 +496,32 @@ export function createPanelHtml() {
       btn.addEventListener('click', () => {
         const key = btn.dataset.bool;
         const next = btn.getAttribute('aria-checked') !== 'true';
-        updateSetting({ [key]: next }, '已更新设置');
+        updateSetting({ [key]: next }, 'Đã cập nhật thiết lập');
       });
     }
 
     for (const btn of document.querySelectorAll('[data-mode]')) {
       btn.addEventListener('click', () => {
         const mode = btn.dataset.mode;
-        updateSetting({ mode }, '出站模式已切至 ' + mode);
+        updateSetting({ mode }, 'Đã chuyển chế độ đầu ra sang ' + mode);
       });
     }
 
     for (const btn of document.querySelectorAll('[data-frame]')) {
       btn.addEventListener('click', () => {
         const frame = btn.dataset.frame;
-        updateSetting({ frame }, '注入帧已切至 ' + frame);
+        updateSetting({ frame }, 'Đã chuyển khung tiêm sang ' + frame);
       });
     }
 
     $('reset-shield-btn').addEventListener('click', async () => {
       try {
         const result = await postApi('/api/shield/reset', {});
-        if (!result.ok) throw new Error('操作未完成');
-        showToast('护盾状态已重置');
+        if (!result.ok) throw new Error('Thao tác chưa hoàn tất');
+        showToast('Đã đặt lại trạng thái lá chắn');
         await refresh(true);
       } catch (err) {
-        showToast('重置失败：' + err.message, true);
+        showToast('Đặt lại thất bại: ' + err.message, true);
       }
     });
 
@@ -532,25 +532,25 @@ export function createPanelHtml() {
       const btn = $('restart-proxy-btn');
       if (busy) return;
       if (state?.layers?.proxy?.online && !confirmTimer) {
-        btn.textContent = '确认重启';
-        showToast('重启会中断正在进行的请求。再次点击确认。', true);
-        confirmTimer = setTimeout(() => { btn.textContent = '重启代理'; confirmTimer = null; }, 4000);
+        btn.textContent = 'Xác nhận khởi động lại';
+        showToast('Khởi động lại sẽ ngắt các yêu cầu đang xử lý. Nhấn lại để xác nhận.', true);
+        confirmTimer = setTimeout(() => { btn.textContent = 'Khởi động lại proxy'; confirmTimer = null; }, 4000);
         return;
       }
       clearTimeout(confirmTimer);
       confirmTimer = null;
-      btn.textContent = '重启代理';
+      btn.textContent = 'Khởi động lại proxy';
       revision++;
       busy = true;
       btn.disabled = true;
-      showToast('正在重启本地代理...');
+      showToast('Đang khởi động lại proxy cục bộ...');
       try {
         const res = await postApi('/api/proxy/restart', {});
         if (res.snapshot) render(res.snapshot);
         const online = res.ok && res.snapshot?.layers?.proxy?.online;
-        showToast(online ? '本地代理已连接' : '代理尚未连接，请核对状态', !online);
+        showToast(online ? 'Proxy cục bộ đã kết nối' : 'Proxy chưa kết nối, vui lòng kiểm tra trạng thái', !online);
       } catch (err) {
-        showToast('重启失败：' + err.message, true);
+        showToast('Khởi động lại thất bại: ' + err.message, true);
       } finally {
         busy = false;
         btn.disabled = false;

@@ -113,7 +113,7 @@ export async function run(cfg, { flags = {}, opts = {} } = {}) {
   const logEvents = parseDivertLog(logPath)
   const dirs = []
   try { for (const d of readdirSync(brainDir, { withFileTypes: true })) if (d.isDirectory()) dirs.push(d.name) } catch {
-    log.error('找不到 Antigravity brain 目錄: ' + brainDir)
+    log.error('Không tìm thấy thư mục Antigravity brain: ' + brainDir)
     return EXIT.FATAL
   }
   const chats = []
@@ -177,8 +177,8 @@ export async function run(cfg, { flags = {}, opts = {} } = {}) {
   }
   const limit = flags.all ? Infinity : Math.max(1, Number(opts.limit || 20))
   const list = (flags.all ? chats : chats.filter(issue)).slice(0, limit)
-  log.raw(`chats: ${chats.length} 個   ` + Object.entries(counts).map(([k, v]) => `${statusLabel(k)}=${v}`).join('  '))
-  if (!list.length) { log.raw('冇發現問題 chat。'); return EXIT.OK }
+  log.raw(`chats: ${chats.length} mục   ` + Object.entries(counts).map(([k, v]) => `${statusLabel(k)}=${v}`).join('  '))
+  if (!list.length) { log.raw('Không phát hiện chat có vấn đề.'); return EXIT.OK }
   for (const c of list) {
     const when = c.at ? new Date(c.at).toLocaleString('sv-SE') : '-'
     log.raw(`\n[${statusLabel(c.status)}] ${when}  ${c.id}  intent=${c.intent} route=${c.lastRoute || '-'}  refusals=${c.refusalCount}  heal=${c.hasHeal ? 'yes' : 'no'}`)

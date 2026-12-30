@@ -9,7 +9,7 @@ import { log } from '../util/log.mjs'
 
 export function run(cfg, { flags }) {
   const ident = hostIdentity(cfg)
-  if (!ident.root) { log.error('宿主未找到'); return EXIT.FATAL }
+  if (!ident.root) { log.error('Không tìm thấy ứng dụng chủ'); return EXIT.FATAL }
 
   const prof = loadProfile(cfg, null, { autoAdapt: true, saveAdapted: false })
   const out = { version: ident.version, profile: prof.ok ? prof.version : null, adaptedFrom: prof.adaptedFrom || null, profileError: prof.error || null }
@@ -49,11 +49,11 @@ export function run(cfg, { flags }) {
   log.raw(`profile     ${out.profile ? 'loaded ' + out.profile + (out.adaptedFrom ? ' (auto-adapted from ' + out.adaptedFrom + ')' : '') : 'MISSING (' + out.profileError + ')'}`)
   if (out.binary?.shape) {
     log.raw(`shape       ${out.binary.shape}  coverage=${(out.binary.coverage * 100).toFixed(1)}%`)
-    log.raw(`锚点        覆盖=${out.binary.covered}/${out.binary.entries}  已被前趟吃掉=${out.binary.consumed}  漏=${out.binary.missed}`)
+    log.raw(`Neo         độ phủ=${out.binary.covered}/${out.binary.entries}  đã xử lý lượt trước=${out.binary.consumed}  thiếu=${out.binary.missed}`)
     log.raw(`block       ${out.binary.block?.ok ? 'fit ' + out.binary.block.span + 'B' : (out.binary.block?.why || 'none')}`)
     log.raw(`overlap     dropped=${out.binary.overlaps.dropped} clipped=${out.binary.overlaps.clipped}`)
-    log.raw(`knownGone   ${out.binary.knownGoneInTable} 条已记账（不判红）`)
-    if (out.binary.crossLine?.length) log.raw(`跨行锚      ${out.binary.crossLine.length} 条（句级会拍平）`)
+    log.raw(`knownGone   ${out.binary.knownGoneInTable} mục đã ghi nhận (không báo đỏ)`)
+    if (out.binary.crossLine?.length) log.raw(`Neo đa dòng ${out.binary.crossLine.length} mục`)
     for (const m of out.binary.misses || []) log.raw(`   miss ${m}`)
     for (const p of out.binary.problems || []) log.raw(`   ⚠ ${p}`)
   }

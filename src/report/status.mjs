@@ -22,27 +22,27 @@ import { homedir } from 'node:os'
 import { IS_MAC, IS_WIN } from '../util/platform.mjs'
 
 export const RED_LABEL = {
-  'host-not-found': '找不到 Antigravity 安装目录',
-  'binary-missing': 'language_server.exe 不存在',
-  'no-profile': '没有该版本的画像（先跑 host probe / reanchor）',
-  'anchor-coverage': '锚点覆盖不足（版本漂移）',
-  'foreign-armor': '检测到外来装甲',
-  hookBom: 'hooks.json 带 BOM（整组会静默失效）',
-  hookDrift: '钩子部署副本与源码 SHA 不一致',
-  hookParse: 'hooks.json 解析失败',
-  defaultsAmbiguous: '端点常量模块定位不唯一',
-  defaultsMissing: '端点常量模块找不到',
-  stampDrift: '戳与现状不一致',
-  cooling: '冷却窗内',
-  appRunning: 'Antigravity 正在运行（写 exe/asar 会 deferred）',
-  divertDown: '致命组合：asar 指向本地但 divert 没起',
-  portDrift: '致命组合：asar 改道端口与配置 divert.port 不一致（会掉登录 / model unavailable）',
-  updateUnfrozen: '更新器未冻结（升级会覆盖装甲）',
-  updateNoPristine: '已冻结但缺出厂快照（解冻会解不开）',
-  hookDead: '钩子跑不起来（2.39 起是静默放行，等于没有）',
-  baselinePending: 'L0 基线未对齐',
-  rulesPending: 'L1 规则未对齐',
-  cliPending: 'agy CLI 层未对齐',
+  'host-not-found': 'Không tìm thấy thư mục cài đặt Antigravity',
+  'binary-missing': 'language_server.exe không tồn tại',
+  'no-profile': 'Chưa có hồ sơ cho phiên bản này (chạy host probe / reanchor trước)',
+  'anchor-coverage': 'Độ phủ điểm neo không đủ (lệch phiên bản)',
+  'foreign-armor': 'Phát hiện bản vá ngoại lai',
+  hookBom: 'hooks.json có BOM (toàn bộ nhóm hook có thể im lặng mất hiệu lực)',
+  hookDrift: 'Bản sao hook đã triển khai lệch SHA so với mã nguồn',
+  hookParse: 'Phân tích cú pháp hooks.json thất bại',
+  defaultsAmbiguous: 'Định vị mô-đun hằng số endpoint không duy nhất',
+  defaultsMissing: 'Không tìm thấy mô-đun hằng số endpoint',
+  stampDrift: 'Dấu trạng thái không khớp hiện trạng',
+  cooling: 'Đang trong cửa sổ làm mát',
+  appRunning: 'Antigravity đang chạy (ghi exe/asar sẽ tạm hoãn)',
+  divertDown: 'Lỗi nghiêm trọng: asar trỏ về cục bộ nhưng divert chưa chạy',
+  portDrift: 'Lỗi nghiêm trọng: cổng chuyển hướng trong asar lệch so với cấu hình divert.port',
+  updateUnfrozen: 'Trình cập nhật chưa đóng băng (cập nhật sẽ ghi đè bản vá)',
+  updateNoPristine: 'Đã đóng băng nhưng thiếu bản gốc ban đầu (khó mở khóa lại)',
+  hookDead: 'Hook không chạy được (từ 2.39 trở đi sẽ bỏ qua im lặng)',
+  baselinePending: 'Tầng L0 cơ sở chưa đồng bộ',
+  rulesPending: 'Tầng L1 quy tắc chưa đồng bộ',
+  cliPending: 'Tầng agy CLI chưa đồng bộ',
 }
 
 export function collectStatus(cfg) {
@@ -125,7 +125,7 @@ export function collectStatus(cfg) {
 
   // 致命组合：asar 已指向本地但代理没起 —— IDE 会报账号错误
   if (out.layers.ide?.local && !listening(cfg.divert?.port ?? 50100).listening) {
-    red('divertDown', 'asar 指向 127.0.0.1:' + (cfg.divert?.port ?? 50100) + ' 但代理没起')
+    red('divertDown', 'asar trỏ về 127.0.0.1:' + (cfg.divert?.port ?? 50100) + ' nhưng proxy chưa chạy')
   }
 
   out.processes = { app: processRunning('Antigravity.exe').running, ls: processRunning('language_server.exe').running }
@@ -163,32 +163,32 @@ export function collectStatus(cfg) {
 
 export function statusLines(s) {
   const L = []
-  L.push(`宿主      ${s.host.root || '(未找到)'}  版本=${s.host.version || '?'}`)
-  L.push(`画像      ${s.profile.present ? '已加载 ' + s.profile.version : '缺失 (' + s.profile.error + ')'}`)
+  L.push(`Ứng dụng  ${s.host.root || '(không tìm thấy)'}  phiên bản=${s.host.version || '?'}`)
+  L.push(`Hồ sơ     ${s.profile.present ? 'đã tải ' + s.profile.version : 'thiếu (' + s.profile.error + ')'}`)
   const b = s.layers.binary
-  L.push(`binary    ${b ? (b.armored ? 'ARMORED' : 'not armored') + `  ${b.shape}  可覆盖锚点=${b.residual}/${b.total}` : '(未检查)'}`)
+  L.push(`binary    ${b ? (b.armored ? 'ARMORED' : 'not armored') + `  ${b.shape}  neo khả dụng=${b.residual}/${b.total}` : '(chưa kiểm tra)'}`)
   const i = s.layers.ide
-  L.push(`ide(asar) ${i ? `${i.local ? 'PATCHED -> 127.0.0.1' : 'original'}  角标=${i.badged ? '有' : '无'}  unpacked=${i.unpacked}  原件=${i.origBackup ? '有' : '无'}` : '(未检查)'}`)
+  L.push(`ide(asar) ${i ? `${i.local ? 'PATCHED -> 127.0.0.1' : 'original'}  huy hiệu=${i.badged ? 'có' : 'không'}  unpacked=${i.unpacked}  bản gốc=${i.origBackup ? 'có' : 'không'}` : '(chưa kiểm tra)'}`)
   const h = s.layers.hooks
-  L.push(`hooks     ${h.exists ? 'present' : 'missing'}${h.bom ? ' WITH BOM (broken!)' : ''}  我方键=${h.ours}/5  脚本漂移=${h.drift}`)
-  L.push(`更新器    ${s.layers.update?.frozen ? '已冻结' : '未冻结'}${s.layers.update?.hasPristine ? '（有出厂快照）' : ''}`)
-  L.push(`戳        ${s.layers.stamp ? s.layers.stamp.at : 'never applied'}`)
+  L.push(`hooks     ${h.exists ? 'present' : 'missing'}${h.bom ? ' WITH BOM (broken!)' : ''}  khóa riêng=${h.ours}/5  lệch script=${h.drift}`)
+  L.push(`Cập nhật  ${s.layers.update?.frozen ? 'đã đóng băng' : 'chưa đóng băng'}${s.layers.update?.hasPristine ? ' (có ảnh chụp gốc)' : ''}`)
+  L.push(`Dấu       ${s.layers.stamp ? s.layers.stamp.at : 'never applied'}`)
   L.push(`baseline  ${s.layers.baseline?.pending ? 'pending ' + s.layers.baseline.notes.join(',') : 'aligned'}`)
   L.push(`rules     ${s.layers.rules?.pending ? 'pending ' + s.layers.rules.notes.join(',') : 'aligned ' + (s.layers.rules?.bytes ?? '') + 'B'}`)
   if (s.layers.agent && !s.layers.agent.notes?.includes('missing')) {
     L.push(`agent     ${s.layers.agent.pending ? 'pending ' + s.layers.agent.notes.join(',') : 'aligned ' + (s.layers.agent.bytes ?? '') + 'B (native mainAgent)'}`)
   }
   const c = s.layers.cli
-  if (c) L.push(`agy CLI   ${c.targets ? `目标=${c.targets}  env=${c.env?.block ? (c.env.pending ? '待更新' : '已改道') : '无'}` : '未检测到 agy'}`)
-  L.push(`进程      app=${s.processes.app ? '运行中' : '停'}  ls=${s.processes.ls ? '在' : '无'}`)
+  if (c) L.push(`agy CLI   ${c.targets ? `mục tiêu=${c.targets}  env=${c.env?.block ? (c.env.pending ? 'chờ cập nhật' : 'đã chuyển hướng') : 'không'}` : 'chưa phát hiện agy'}`)
+  L.push(`Tiến trình app=${s.processes.app ? 'đang chạy' : 'dừng'}  ls=${s.processes.ls ? 'có' : 'không'}`)
   if (s.egress) {
-    L.push(`出站      ${s.egress.desc}  frame=${s.egress.frame}${s.egress.ignoredProxy ? '  (忽略不支持协议 ' + s.egress.ignoredProxy + ')' : ''}`)
+    L.push(`Lối ra    ${s.egress.desc}  frame=${s.egress.frame}${s.egress.ignoredProxy ? '  (bỏ qua giao thức không hỗ trợ ' + s.egress.ignoredProxy + ')' : ''}`)
   }
-  L.push(`BYOK      ${s.byok?.detected ? '已启用' : '未检测到'}${s.byok?.detected ? '（长这样：' + s.byok.hits[0] + '）' : ''}`)
+  L.push(`BYOK      ${s.byok?.detected ? 'đã bật' : 'chưa phát hiện'}${s.byok?.detected ? ' (dạng: ' + s.byok.hits[0] + ')' : ''}`)
   if (s.reds.length) {
     L.push('')
     for (const r of s.reds) L.push(`⚠ ${RED_LABEL[r.code] || r.code}${r.detail ? '  [' + r.detail + ']' : ''}`)
-  } else L.push('\n全绿')
+  } else L.push('\nTất cả xanh (OK)')
   const note = byokNote(s.byok)
   if (note) { L.push(''); L.push('ⓘ ' + note) }
   return L

@@ -13,13 +13,13 @@ export function run(cfg, { flags, rest }) {
   }
   if (sub === 'disarm') {
     const p = ruleFile(cfg)
-    if (!exists(p)) { log.warn('规则文件不存在'); return EXIT.ACTION }
+    if (!exists(p)) { log.warn('Tệp quy tắc không tồn tại'); return EXIT.ACTION }
     const t = readText(p)
-    if (!t.startsWith(MARKER)) { log.warn('没有我们的标记，未改'); return EXIT.OK }
-    log.info('摘除 ' + p + '（整份由我们写入，直接清空回备份更准）')
-    if (!flags.apply) { log.warn('dry-run；加 --apply'); return EXIT.ACTION }
+    if (!t.startsWith(MARKER)) { log.warn('Không có dấu nhận diện của công cụ, chưa sửa'); return EXIT.OK }
+    log.info('Gỡ bỏ ' + p + ' (nên xóa sạch để khôi phục theo bản sao lưu)')
+    if (!flags.apply) { log.warn('dry-run; thêm --apply'); return EXIT.ACTION }
     atomicWrite(p, '')
-    log.ok('已摘除')
+    log.ok('Đã gỡ bỏ')
     return EXIT.OK
   }
   log.error('rules <audit|disarm>')

@@ -223,11 +223,11 @@ export async function run(cfg, { flags, opts, rest }) {
         && owner.includes('agarmor') && owner.includes('divert')
       if (http.ok && mine) {
         if (flags.watchdog) ensureWatchdog(cfg)
-        log.ok('divert 已在运行 :' + port + '（无需重复启动）')
+        log.ok('divert đang chạy :' + port + ' (không cần khởi động lại)')
         return EXIT.OK
       }
       if (http.ok && !mine) {
-        log.warn('端口 ' + port + ' 上是另一份副本起的代理（多半是旧解压目录）→ 换成本目录的')
+        log.warn('Cổng ' + port + ' đang chạy bản proxy từ thư mục khác (có thể là thư mục giải nén cũ) -> chuyển sang bản của thư mục này')
         // pidfile 是各目录自己的，装不下别人的 pid，只能按端口找占用者
         try {
           if (IS_MAC) {
@@ -253,7 +253,7 @@ export async function run(cfg, { flags, opts, rest }) {
         await new Promise((r) => setTimeout(r, 900))
       }
       if (!http.ok) {
-        log.warn('端口 ' + port + ' 被占用，但不是我们的代理（探活失败）')
+        log.warn('Cổng ' + port + ' đang bị chiếm nhưng không phải proxy của công cụ (kiểm tra thất bại)')
         return EXIT.SKIP
       }
     }
@@ -261,21 +261,21 @@ export async function run(cfg, { flags, opts, rest }) {
     if (opts.mode) args.push('--mode=' + opts.mode)
     const child = spawnDetached(cfg, args, 'divert-stderr.log')
     atomicWrite(pidFile(cfg), JSON.stringify({ pid: child.pid, at: Date.now(), port }))
-    // 轮询探活（最多 4 秒，每 200ms 一次），避免冷启动读系统代理慢于 700ms 触发误回滚
+    // Thăm dò định kỳ tối đa 4 giây (mỗi 200ms), tránh khởi động lạnh bị hoàn tác nhầm
     let ok = false
     for (let i = 0; i < 20; i++) {
       await new Promise((r) => setTimeout(r, 200))
       if ((await probeAlive(port, { timeoutMs: 1200 })).ok) { ok = true; break }
     }
     if (ok && flags.watchdog) ensureWatchdog(cfg)
-    log[ok ? 'ok' : 'error']('divert ' + (ok ? '已启动 :' + port : '启动后探活失败'))
+    log[ok ? 'ok' : 'error']('divert ' + (ok ? 'đã khởi động :' + port : 'kiểm tra sau khởi động thất bại'))
     return ok ? EXIT.OK : EXIT.ACTION
   }
 
   if (sub === 'watchdog') {
     const old = readWdPid(cfg)
     if (old && old !== process.pid && alive(old)) {
-      log.info('watchdog 已在运行 pid=' + old)
+      log.info('watchdog đang chạy pid=' + old)
       return EXIT.OK
     }
     atomicWrite(wdPidFile(cfg), JSON.stringify({ pid: process.pid, at: Date.now() }))
@@ -353,7 +353,7 @@ export async function run(cfg, { flags, opts, rest }) {
 
   if (sub === 'stop') {
     await stopDivert(cfg)
-    log.ok('divert 已停')
+    log.ok('divert đã dừng')
     return EXIT.OK
   }
 
@@ -365,7 +365,7 @@ export async function run(cfg, { flags, opts, rest }) {
     const healthy = Boolean(l.listening && http.ok)
     if (flags.json) { console.log(JSON.stringify({ port, listening: l.listening, pid, http, healthy }, null, 2)); return healthy ? EXIT.OK : EXIT.ACTION }
     log.raw(`divert ${l.listening ? 'LISTENING :' + port : 'down'}  pid=${pid || '-'}  alive=${http.ok}`)
-    if (!healthy) log.raw('起：agarmor divert start')
+    if (!healthy) log.raw('Khởi động: agarmor divert start')
     return healthy ? EXIT.OK : EXIT.ACTION
   }
 

@@ -1,4 +1,4 @@
-// 参数：只认白名单，未知参数报错（防止 --aply 这种静默拼错）
+// Tham số dòng lệnh: chỉ chấp nhận danh sách trắng, báo lỗi khi có tham số lạ (tránh gõ nhầm như --aply)
 export const FLAGS = new Set([
   'apply', 'json', 'force', 'force-foreign', 'dry', 'with-acl', 'clean', 'with-hosts',
   'help', 'version', 'all', 'verbose', 'watchdog', 'lite', 'native', 'zero-patch', 'accept-all', 'freeze-baseline',
@@ -38,33 +38,33 @@ export function parseArgs(argv) {
   return { flags, opts, rest }
 }
 
-/** 退出码约定：0 正常 · 1 需处理 · 2 致命 · 3 跳过/冷却 */
+/** Quy ước mã thoát: 0 bình thường · 1 cần xử lý · 2 nghiêm trọng · 3 bỏ qua/đang làm mát */
 export const EXIT = { OK: 0, ACTION: 1, FATAL: 2, SKIP: 3 }
 
 export const USAGE = `agarmor <command> [options]
 
-  easy     [on|upgrade|edit|reset|test] 新手一键：破甲 / 升级 / 改自己提示词
-  status   [--json] [--app=]            全层体检
-  verify   [--json] [--layer=] [--lite|--native|--zero-patch] 审计
-  doctor   [--json] [--app=]            环境门与出站代理诊断
-  chats    [--all] [--verbose] [--limit=] [--dir=] [--json]  扫描 Antigravity chat，分辨 router 误判 vs 云端模型硬拒
-  host probe [--json] [--app=]          宿主画像 / 锚点存活 / 形状门
-  install  [--apply] [--layer=] [--lite|--native|--zero-patch] [--force] [--force-foreign] 分层安装（默认 dry-run）
-  ensure   [--apply] [--force] [--lite|--native|--zero-patch] 幂等自愈
-  rollback --layer=                      单层还原（baseline|rules|agent|hooks|ide|binary|cli|update|plugin）
-  uninstall [--apply]                   全量逆放
-  reanchor [--apply] [--accept=|--accept-all] 重锚流水线
-  divert   <start|stop|status|run|watchdog> [--port=] [--mode=] [--watchdog] 改道代理
-  hud      <status|reset|start> [--port=] [--json] 实时遥测 HUD 与风控熔断面板（50101）
-  memembed <scan|status|apply|restore> [--json] Go embed.FS 运行时内存重定向（零改盘）
-  app      <status|start|stop|restart> [--cdp=9222] 宿主启停
-  badge    <status|push|check>          角标与背景水印注入/自检
-  update   <status|freeze|unfreeze> [--apply] [--with-hosts] 更新器冻结
-  scrub    <scan|apply>                 清理外来破甲残留
-  rules    <audit|disarm>               规则注入位
-  armor    <status|edit|reset>          装甲正文覆盖位
+  easy     [on|upgrade|edit|reset|test] Thao tác một chạm: bật / nâng cấp / sửa prompt riêng
+  status   [--json] [--app=]            Kiểm tra tổng quát tất cả các tầng
+  verify   [--json] [--layer=] [--lite|--native|--zero-patch] Kiểm toán từng tầng
+  doctor   [--json] [--app=]            Kiểm tra môi trường và chẩn đoán proxy đầu ra
+  chats    [--all] [--verbose] [--limit=] [--dir=] [--json]  Quét chat Antigravity, phân biệt lỗi router hay từ chối từ mô hình
+  host probe [--json] [--app=]          Kiểm tra hồ sơ ứng dụng chủ / điểm neo / hình dạng nhị phân
+  install  [--apply] [--layer=] [--lite|--native|--zero-patch] [--force] [--force-foreign] Cài đặt theo tầng (mặc định dry-run)
+  ensure   [--apply] [--force] [--lite|--native|--zero-patch] Tự phục hồi bất biến
+  rollback --layer=                      Khôi phục một tầng (baseline|rules|agent|hooks|ide|binary|cli|update|plugin)
+  uninstall [--apply]                   Gỡ cài đặt và hoàn tác toàn bộ
+  reanchor [--apply] [--accept=|--accept-all] Đường ống tái định vị điểm neo
+  divert   <start|stop|status|run|watchdog> [--port=] [--mode=] [--watchdog] Proxy chuyển hướng cục bộ
+  hud      <status|reset|start> [--port=] [--json] Bảng điều khiển HUD đo từ xa và ngắt mạch rủi ro (50101)
+  memembed <scan|status|apply|restore> [--json] Chuyển hướng bộ nhớ thời gian chạy Go embed.FS (không sửa đĩa)
+  app      <status|start|stop|restart> [--cdp=9222] Khởi động/dừng ứng dụng chủ
+  badge    <status|push|check>          Chèn và tự kiểm tra huy hiệu / hình nền mờ
+  update   <status|freeze|unfreeze> [--apply] [--with-hosts] Đóng băng / mở khóa trình cập nhật
+  scrub    <scan|apply>                 Dọn dẹp cấu hình xung đột còn sót lại
+  rules    <audit|disarm>               Quản lý vị trí tiêm quy tắc
+  armor    <status|edit|reset>          Quản lý nội dung ghi đè tùy chỉnh
   probe    <bank|measure|alive> [--gate-mode=observe|enforce] [--limit=]
-  selftest                              打包 / 钩子 / 帧 / 熔断 / 状态机自检
-  --version / --help                    查看版本与帮助
+  selftest                              Tự kiểm tra đóng gói / hook / khung / ngắt mạch / máy trạng thái
+  --version / --help                    Xem phiên bản và trợ giúp
 
-退出码：0 正常 · 1 需处理 · 2 致命 · 3 跳过`
+Mã thoát: 0 bình thường · 1 cần xử lý · 2 nghiêm trọng · 3 bỏ qua`

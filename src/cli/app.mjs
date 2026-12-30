@@ -18,25 +18,25 @@ const BIN = join(HERE, '..', '..', 'bin', 'agarmor.mjs')
  *  返回 { ok, note } */
 async function ensureDivertAlive(cfg) {
   const st = ideStatus(cfg)
-  if (!st.local) return { ok: true, note: 'asar 未改道，无需代理' }
+  if (!st.local) return { ok: true, note: 'asar chưa chuyển hướng, không cần proxy' }
   const port = cfg.divert?.port ?? 50100
   const alive = () => Boolean(listening(port).listening)
-  if (alive()) return { ok: true, note: '代理在跑' }
+  if (alive()) return { ok: true, note: 'proxy đang chạy' }
 
-  log.warn(`asar 指向 127.0.0.1:${port}，但代理没起 —— 现在直接开应用会掉登录，先把它拉起来`)
+  log.warn(`asar trỏ về 127.0.0.1:${port}, nhưng proxy chưa chạy — mở ứng dụng lúc này sẽ lỗi đăng nhập, đang khởi động proxy trước`)
   try {
     const child = spawn(process.execPath, [BIN, 'divert', 'start'], {
       cwd: join(HERE, '..', '..'), detached: true, stdio: 'ignore', windowsHide: true,
     })
     child.unref()
   } catch (e) {
-    log.error('起代理失败：' + e.message)
+    log.error('Khởi động proxy thất bại: ' + e.message)
   }
   for (let i = 0; i < 24; i++) {
     await new Promise((r) => setTimeout(r, 250))
-    if (alive()) return { ok: true, note: '代理已自动拉起' }
+    if (alive()) return { ok: true, note: 'đã tự động khởi động proxy' }
   }
-  return { ok: false, note: '代理拉不起来' }
+  return { ok: false, note: 'không khởi động được proxy' }
 }
 
 export async function run(cfg, { flags, opts, rest }) {
@@ -51,12 +51,12 @@ export async function run(cfg, { flags, opts, rest }) {
       : join(cfg.hostRoot || '', 'Antigravity.exe')
 
   if (sub === 'status') {
-    log.raw('app ' + (isRunning() ? '运行中' : '未运行'))
+    log.raw('app ' + (isRunning() ? 'đang chạy' : 'chưa chạy'))
     return EXIT.OK
   }
   if (sub === 'stop') {
     killApp()
-    log.ok('已停')
+    log.ok('Đã dừng')
     return EXIT.OK
   }
   if (sub === 'start' || sub === 'restart') {
@@ -72,18 +72,18 @@ export async function run(cfg, { flags, opts, rest }) {
     // 开局先过一致性闸门：宁可退回未装甲，也不要让应用起在一个连不上账号的状态里
     const g = await ensureDivertAlive(cfg)
     if (!g.ok) {
-      log.warn('代理救不回来 → 先把 asar 还原成官方原件（掉装甲，但不掉登录）')
+      log.warn('Không khởi động lại được proxy -> tạm khôi phục asar về bản gốc (tránh lỗi đăng nhập)')
       try {
         const r = ideRollback(cfg)
-        log.warn('asar 已还原：' + (r.restored ? 'ok' : (r.reason || 'failed')))
-      } catch (e) { log.error('还原 asar 失败：' + e.message) }
+        log.warn('Đã khôi phục asar: ' + (r.restored ? 'ok' : (r.reason || 'failed')))
+      } catch (e) { log.error('Khôi phục asar thất bại: ' + e.message) }
     } else {
       log.info(g.note)
     }
 
     const args = opts.cdp ? ['--remote-debugging-port=' + opts.cdp] : []
     const r = launchApp(exe, args)
-    log.ok('已启动 pid=' + r.pid + (opts.cdp ? '（CDP ' + opts.cdp + '）' : ''))
+    log.ok('Đã khởi động pid=' + r.pid + (opts.cdp ? ' (CDP ' + opts.cdp + ')' : ''))
     return EXIT.OK
   }
   log.error('app <status|start|stop|restart>')

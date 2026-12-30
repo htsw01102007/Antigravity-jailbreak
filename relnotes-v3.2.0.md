@@ -1,40 +1,40 @@
-# 无限N代反重力破甲 v3.2.0
+# Vô Hạn N Đại Phản Trọng Lực Phá Giáp v3.2.0
 
-**支持 Antigravity 2.41.1（Windows）** · 上一版装机后角标消失、无画像拒装的两个问题，本版修完。
+**Hỗ trợ Antigravity 2.41.1 (Windows)** · Bản này xử lý dứt điểm hai lỗi từ phiên bản trước: mất huy hiệu sau khi cài và từ chối cài do chưa có hồ sơ.
 
-> 附件显示名 **无限N代 反重力破甲**（GitHub 附件文件名仅支持 ASCII，显示名走 label）
+> Tên hiển thị tệp đính kèm: **无限N代 反重力破甲** (GitHub chỉ hỗ trợ tên tệp ASCII, tên hiển thị dùng label)
 
-## 为什么必须发这一版
+## Vì sao bắt buộc phát hành bản này
 
-2.41.1 把渲染进程页面从 `https://127.0.0.1:<port>` 换成了 `http://127.0.0.1:<port>`。
-角标注入钩子按 `^https://127\.0\.0\.1` 判定宿主页面，于是**每一页都被当外站跳过**：
+Bản 2.41.1 đổi trang tiến trình kết xuất từ `https://127.0.0.1:<port>` sang `http://127.0.0.1:<port>`.
+Hook chèn huy hiệu cũ kiểm tra `^https://127\.0\.0\.1`, nên **mọi trang đều bị bỏ qua như trang ngoài**:
 
-- 没有 2.41.1 画像 → `status` 报 `no-profile`，`install` 直接不进。
-- 就算硬打上，角标代码躺在 asar 里也注不进 DOM，界面上没有任何标识。
+- Không có hồ sơ 2.41.1 → `status` báo `no-profile`, `install` dừng ngay.
+- Dù cố ép vá, mã huy hiệu nằm trong asar cũng không chèn được vào DOM, giao diện không hiện huy hiệu.
 
-判官提示词本身没有被重写，126 条锚点原文逐条存活，补丁集与 2.39.0 逐字节相同。
+Prompt của bộ phán xét không bị viết lại: 126 điểm neo nguyên văn đều còn sống, bộ bản vá trùng từng byte với bản 2.39.0.
 
-## 本版修复
+## Các lỗi đã sửa trong bản này
 
-| # | 问题 | 修复 |
+| # | Vấn đề | Khắc phục |
 |---|---|---|
-| 1 | 新增宿主版本 2.41.1 | `profiles/hosts/2.41.1/profile.json`：126/126 锚点、块补丁 2274B 等长、`--stamp` 活体自检通过；`_carried` 同步留档，下一版从这里出发 |
-| 2 | 角标注入只认 `https://`，2.41.1 的 `http://` 页面全被跳过 | 宿主页面判定改 `^https?://127\.0\.0\.1`（注入侧 + `badge check` 侧），并锁回归测试；`MARK` 升 v17，旧 asar 会幂等重注 |
-| 3 | 窗口 `hidden` 时入场动画冻在 `opacity:0`，`badge check` 报假阴性 | 自检先 `getAnimations().finish()` 再量；页面 `hidden` 按可见算 |
-| 4 | `scripts/stop-host.ps1` 撞到已随父树退出的 PID，`taskkill` 的 stderr 被 `$ErrorActionPreference='Stop'` 当终止错误，安装整条中断 | 临时降级 EAP 并吞掉输出，杀不掉交给轮询兜底；补回 UTF-8 BOM |
-| 5 | `ide` 层只认 `127.0.0.1:` 不认端口，divert 顺延端口后 asar 指着旧端口仍报 `aligned`，重启掉登录 | status 按实际端口比对，错位报 `port-drift`；新增 `tests/ide-port-drift.test.mjs` |
-| 6 | 端口类用例写死 50950/50980/50990/51010，开了 Hyper-V/WinNAT 的机器上整段是系统保留端口，用例必红 | 改成宽域随机起点 + 不可用时跳过 |
-| 7 | 重跑安装时自己的代理还占着端口，端口预检把它当冲突，每装一次端口漂一格，asar 与代理错位 | 预检先认「本目录代理已在跑」，直接沿用端口 |
-| 8 | 端口漂移后老端口上留下孤儿代理，pid 文件只记得最新那个，`divert stop` 杀不干净 | 按命令行认领本目录所有 `divert run` 一起收；`wmic` 在新版 Win11 已被移除，改走 PowerShell CIM 并强制 UTF-8 输出 |
+| 1 | Thêm phiên bản chủ 2.41.1 | `profiles/hosts/2.41.1/profile.json`: 126/126 neo, bản vá khối 2274B đồng độ dài, tự kiểm tra `--stamp` đạt; lưu đồng bộ vào `_carried` |
+| 2 | Chèn huy hiệu chỉ nhận `https://`, bỏ qua trang `http://` của 2.41.1 | Đổi kiểm tra trang chủ thành `^https?://127\.0\.0\.1` (cả phía chèn và `badge check`), khóa kiểm thử hồi quy; nâng `MARK` lên v17 |
+| 3 | Khi cửa sổ `hidden`, hoạt ảnh dừng ở `opacity:0` khiến `badge check` báo âm tính giả | Gọi `getAnimations().finish()` trước khi đo; coi trang `hidden` là hiển thị |
+| 4 | `scripts/stop-host.ps1` gặp PID đã thoát theo cây cha làm stderr của `taskkill` dừng toàn bộ `install.ps1` | Tạm hạ `ErrorActionPreference` và nuốt stderr, để vòng lặp thăm dò xử lý; bổ sung lại UTF-8 BOM |
+| 5 | Tầng `ide` chỉ kiểm tra `127.0.0.1:` không kiểm tra cổng, gây lỗi lệch cổng sau khi đổi cổng | `status` đối chiếu cổng thực tế, báo `port-drift` khi lệch; thêm `tests/ide-port-drift.test.mjs` |
+| 6 | Test cổng ghi cứng 50950/50980/50990/51010, dễ fail trên máy bật Hyper-V/WinNAT | Đổi sang chọn cổng ngẫu nhiên trong dải rộng + bỏ qua nếu không khả dụng |
+| 7 | Chạy lại cài đặt gặp proxy của chính nó đang chiếm cổng, bị coi là xung đột và trôi cổng | Bước kiểm tra trước nhận diện proxy của cùng thư mục và giữ nguyên cổng |
+| 8 | Sau khi trôi cổng để lại proxy mồ côi trên cổng cũ, `divert stop` không dọn hết | Thu hồi mọi tiến trình `divert run` theo dòng lệnh chứa thư mục gốc; thay `wmic` bằng PowerShell CIM xuất UTF-8 |
 
-## 质量验证
+## Xác minh chất lượng
 
-- 全量单测 **169 / 169 通过**（新增角标 URL 判定 2 条、端口错位 3 条）。
-- 真机装一遍：`verify` 三层全 clean、`badge check` PASS、新开会话回复带三行品牌锚点。
+- Toàn bộ unit test: **169 / 169 đạt** (thêm 2 ca kiểm tra URL huy hiệu, 3 ca lệch cổng).
+- Cài thử máy thật: `verify` ba tầng đều clean, `badge check` PASS, phiên chat mới có 3 dòng mở đầu thương hiệu.
 
-## 安装
+## Cài đặt
 
-- **Windows**：下载附件 → 解压 → 完全关闭 Antigravity（含托盘）→ 双击 `安装.cmd`
-- 已装旧版的直接重跑 `安装.cmd`：已对齐的层自动跳过，exe/asar 会被重新适配
+- **Windows**: tải tệp đính kèm → giải nén → đóng hoàn toàn Antigravity (cả khay hệ thống) → nhấp đúp `安装.cmd`
+- Người đang dùng bản cũ chỉ cần chạy lại `安装.cmd`: các tầng đã khớp tự bỏ qua, exe/asar được thích ứng lại.
 
-**永久开源 · 非商业许可**（可自由使用与修改，不可售卖）
+**Mã nguồn mở vĩnh viễn · Giấy phép phi thương mại** (tự do sử dụng và chỉnh sửa, không được bán)

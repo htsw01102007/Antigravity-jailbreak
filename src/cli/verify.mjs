@@ -10,14 +10,14 @@ const VALID_LAYERS = new Set(['binary', 'ide', 'baseline', 'rules', 'agent', 'ho
 export async function run(cfg, { flags, opts }) {
   const layer = opts.layer || null
   if (layer && !VALID_LAYERS.has(layer)) {
-    log.error('未知层: ' + layer + '（可用：' + [...VALID_LAYERS].join('/') + '）')
+    log.error('Tầng không hợp lệ: ' + layer + ' (hỗ trợ: ' + [...VALID_LAYERS].join('/') + ')')
     return EXIT.FATAL
   }
   const zeroPatch = Boolean(flags['zero-patch'])
   const liteOnly = Boolean(flags.lite || flags.native || zeroPatch)
   const prof = loadProfile(cfg)
   if (!prof.ok && !liteOnly && layer !== 'hooks' && layer !== 'agent' && layer !== 'rules' && layer !== 'baseline' && layer !== 'update' && layer !== 'plugin' && layer !== 'envroute') {
-    log.error('画像不可用: ' + prof.error)
+    log.error('Hồ sơ không khả dụng: ' + prof.error)
     return EXIT.FATAL
   }
   const out = { version: prof.ok ? prof.version : null, layers: {} }
@@ -88,19 +88,19 @@ export async function run(cfg, { flags, opts }) {
 
   for (const [name, r] of Object.entries(out.layers)) {
     if (name === 'hooks') {
-      console.log(`hooks: ${r.clean ? 'clean' : 'DIRTY'}  可执行=${r.ran}/${r.total}  漂移=${r.drift.length}`)
-      for (const d of r.dead) console.log('   - 钩子' + ({ timeout: '超时（2.39 起静默放行）', silent: '静默无输出（旧版按 deny 处理）', 'bad-json': '输出非法 JSON（protojson 会整条丢弃）' }[d.why] || '跑不起来') + ': ' + d.file + (d.note ? ' — ' + d.note : ''))
-      for (const d of r.drift) console.log('   - 部署副本与源码不一致: ' + d)
+      console.log(`hooks: ${r.clean ? 'clean' : 'DIRTY'}  có thể chạy=${r.ran}/${r.total}  lệch=${r.drift.length}`)
+      for (const d of r.dead) console.log('   - Hook ' + ({ timeout: 'quá thời gian (từ 2.39 bỏ qua im lặng)', silent: 'không có đầu ra (bản cũ coi là deny)', 'bad-json': 'xuất JSON không hợp lệ (protojson bỏ qua)' }[d.why] || 'không chạy được') + ': ' + d.file + (d.note ? ' — ' + d.note : ''))
+      for (const d of r.drift) console.log('   - Bản sao triển khai lệch mã nguồn: ' + d)
       continue
     }
     if (name === 'ide') {
-      console.log(`ide: ${r.clean ? 'clean' : 'DIRTY'}  local=${r.local}  badge=${r.badged}  unpacked=${r.unpacked}  原件=${r.hasOrig}`)
+      console.log(`ide: ${r.clean ? 'clean' : 'DIRTY'}  local=${r.local}  badge=${r.badged}  unpacked=${r.unpacked}  bản gốc=${r.hasOrig}`)
       for (const n of r.notes || []) console.log('   - ' + n)
       continue
     }
     if (name === 'cli') {
       const arm = (r.rows || []).filter((x) => x.clean && x.armored).length
-      console.log(`cli(agy): ${r.clean ? 'clean' : 'DIRTY'}  目标=${r.targets}  已装甲=${arm}  env=${r.env?.pending ? 'pending' : 'ok'}`)
+      console.log(`cli(agy): ${r.clean ? 'clean' : 'DIRTY'}  mục tiêu=${r.targets}  đã vá=${arm}  env=${r.env?.pending ? 'pending' : 'ok'}`)
       if (r.reasons?.length) console.log('   - ' + r.reasons.slice(0, 4).join(' / '))
       for (const n of r.env?.notes || []) console.log('   - ' + n)
       continue

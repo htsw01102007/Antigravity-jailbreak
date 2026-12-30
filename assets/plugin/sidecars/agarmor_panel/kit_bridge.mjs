@@ -161,7 +161,7 @@ export async function applySettingsPatch(patch = {}) {
   const kitDir = resolveKitDir();
   const { cfgPath, raw } = readKitConfig(kitDir);
   if (!cfgPath || !raw || typeof raw !== 'object' || !raw.divert || Array.isArray(raw)) {
-    throw new Error('配置文件缺失或不可读，已取消写入');
+    throw new Error('Tệp cấu hình bị thiếu hoặc không thể đọc, đã hủy ghi');
   }
   const next = structuredClone(raw);
   next.divert = { ...(next.divert || {}) };

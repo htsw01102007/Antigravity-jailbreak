@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# 无限N代-反重力 · Linux 安装（支持无头服务器 agy CLI 与 Linux 桌面端 Antigravity）
-# 用法：
-#   ./install-linux.sh              # 自动探测：有桌面端则全量安装，否则走 agy CLI 模式
-#   ./install-linux.sh --cli-only   # 仅安装 agy CLI（L0 基线 + L1 规则 + L2 钩子 + L6 agy CLI + 常驻代理）
+# Vô Hạn N Đại - Phản Trọng Lực · Cài đặt Linux (hỗ trợ agy CLI không giao diện và Antigravity desktop)
+# Cách dùng:
+#   ./install-linux.sh              # Tự dò: có bản desktop thì cài đầy đủ, không thì chuyển sang chế độ agy CLI
+#   ./install-linux.sh --cli-only   # Chỉ cài agy CLI (L0 + L1 + L2 + L6 + proxy chạy nền)
 #   ./install-linux.sh --app=/opt/Antigravity
 set -u
 
@@ -20,7 +20,7 @@ for arg in "$@"; do
     --cli-only) CLI_ONLY=1 ;;
     --app=*) APP_ARG="$arg" ;;
     -h|--help)
-      echo "用法: $0 [--cli-only] [--app=<Antigravity目录>]"
+      echo "Cách dùng: $0 [--cli-only] [--app=<thư mục Antigravity>]"
       exit 0
       ;;
   esac
@@ -35,19 +35,19 @@ fail() {
 }
 
 echo "=============================================="
-echo "  无限N代-反重力 · 安装 (Linux)"
-echo "  项目来源：O站 https://openorigin.link/"
+echo "  Vô Hạn N Đại - Phản Trọng Lực · Cài đặt (Linux)"
+echo "  Nguồn dự án: O站 https://openorigin.link/"
 echo "=============================================="
 echo ""
 
-# 1) 预检：Node >= 20
+# 1) Kiểm tra trước: Node >= 20
 NODE_BIN="$(command -v node || true)"
-[ -n "$NODE_BIN" ] || fail "没检测到 Node.js（需要 20 或更新）。" "先装 Node 20+ 再重跑。"
+[ -n "$NODE_BIN" ] || fail "Không phát hiện Node.js (cần phiên bản 20 trở lên)." "Hãy cài Node 20+ rồi chạy lại."
 MAJOR="$("$NODE_BIN" -e "process.stdout.write(process.versions.node.split('.')[0])" 2>/dev/null)"
-[ "${MAJOR:-0}" -ge 20 ] || fail "Node 版本太旧：$("$NODE_BIN" -v)" "需要 20+，请升级后重跑。"
-[ -f "$CLI" ] || fail "安装包不完整，缺 $CLI" "重新克隆完整的仓库。"
+[ "${MAJOR:-0}" -ge 20 ] || fail "Phiên bản Node quá cũ: $("$NODE_BIN" -v)" "Cần Node 20+, vui lòng nâng cấp rồi chạy lại."
+[ -f "$CLI" ] || fail "Gói cài đặt không đầy đủ, thiếu $CLI" "Vui lòng clone lại kho mã nguồn đầy đủ."
 
-# 2) 判断安装模式：桌面端 vs 无头 agy CLI
+# 2) Xác định chế độ cài đặt: desktop hay agy CLI
 HAS_DESKTOP=0
 if [ "$CLI_ONLY" -eq 0 ]; then
   if [ -n "$APP_ARG" ]; then
@@ -56,12 +56,12 @@ if [ "$CLI_ONLY" -eq 0 ]; then
     "$NODE_BIN" "$CLI" host probe >/dev/null 2>&1 && HAS_DESKTOP=1
   fi
   if [ "$HAS_DESKTOP" -eq 0 ]; then
-    echo "[*] 未检测到 Linux 桌面端 Antigravity，自动切换为 agy CLI 模式（--cli-only）"
+    echo "[*] Không phát hiện Antigravity bản desktop Linux, tự chuyển sang chế độ agy CLI (--cli-only)"
     CLI_ONLY=1
   fi
 fi
 
-# 3) 备份现状
+# 3) Sao lưu hiện trạng
 TS="$(date +%Y%m%d-%H%M%S)"
 BK="$KIT/state/pre-install-$TS"
 mkdir -p "$BK" "$KIT/logs"
@@ -70,24 +70,24 @@ for f in "$HOME/.gemini/config/config.json" "$HOME/.gemini/config/AGENTS.md" \
          "$HOME/.bashrc" "$HOME/.zshrc"; do
   [ -e "$f" ] && cp -p "$f" "$BK/$(echo "${f#$HOME/}" | tr '/' '_')"
 done
-echo "[*] 现状已备份到 $BK"
+echo "[*] Đã sao lưu hiện trạng vào $BK"
 
-# 4) 分层安装
+# 4) Cài đặt theo tầng
 if [ "$CLI_ONLY" -eq 1 ]; then
-  echo "[*] 开始安装（L0 基线 / L1 规则 / L2 钩子 / L6 agy CLI）"
+  echo "[*] Bắt đầu cài đặt (L0 cơ sở / L1 quy tắc / L2 hook / L6 agy CLI)"
   "$NODE_BIN" "$CLI" install --layer=baseline,rules,hooks,cli --apply \
-    || fail "agy CLI 模式安装失败（看上面输出）。" "确认已安装 agy CLI（~/.local/bin/agy.real 或 ~/.gemini/bin/agy）。"
+    || fail "Cài đặt chế độ agy CLI thất bại (xem đầu ra phía trên)." "Xác nhận đã cài agy CLI (~/.local/bin/agy.real hoặc ~/.gemini/bin/agy)."
 else
-  echo "[*] 退出正在运行的 Antigravity（如有）"
+  echo "[*] Đang thoát Antigravity đang chạy (nếu có)"
   pkill -x antigravity >/dev/null 2>&1 || true
   pkill -x Antigravity >/dev/null 2>&1 || true
   pkill -x language_server >/dev/null 2>&1 || true
   sleep 2
-  echo "[*] 开始全量安装（规则 / 钩子 / 端点改道 / 角标 / 判官补丁 / agy CLI / 冻结更新器）"
+  echo "[*] Bắt đầu cài đầy đủ (quy tắc / hook / chuyển hướng endpoint / huy hiệu / bản vá / agy CLI / đóng băng trình cập nhật)"
   if [ -n "$APP_ARG" ]; then
-    "$NODE_BIN" "$CLI" install --app="$APP_ARG" --apply --force || fail "安装过程中有层没打上（看上面输出）。"
+    "$NODE_BIN" "$CLI" install --app="$APP_ARG" --apply --force || fail "Có tầng chưa cài xong (xem đầu ra phía trên)."
   else
-    "$NODE_BIN" "$CLI" install --apply --force || fail "安装过程中有层没打上（看上面输出）。"
+    "$NODE_BIN" "$CLI" install --apply --force || fail "Có tầng chưa cài xong (xem đầu ra phía trên)."
   fi
 fi
 
@@ -106,7 +106,7 @@ start_nohup() {
 
 PROXY_MGR="nohup"
 if command -v systemctl >/dev/null 2>&1 && systemctl --user status >/dev/null 2>&1; then
-  echo "[*] 注册 systemd --user 常驻代理（端口 ${PORT}）"
+  echo "[*] Đang đăng ký proxy chạy nền systemd --user (cổng ${PORT})"
   mkdir -p "$SERVICE_DIR"
   cat > "$SERVICE_PATH" <<UNIT
 [Unit]
@@ -130,11 +130,11 @@ UNIT
     systemctl --user restart "$SERVICE_NAME" >/dev/null 2>&1 || true
     PROXY_MGR="systemd --user"
   else
-    echo "[!] systemd --user 启用失败，自动降级为后台 nohup 启动"
+    echo "[!] Bật systemd --user thất bại, tự chuyển sang chạy nền bằng nohup"
     start_nohup
   fi
 else
-  echo "[*] 未检测到活跃的 systemd --user 会话，使用后台 nohup 启动代理（端口 ${PORT}）"
+  echo "[*] Không phát hiện phiên systemd --user đang hoạt động, khởi động proxy nền bằng nohup (cổng ${PORT})"
   start_nohup
 fi
 
@@ -151,24 +151,24 @@ done
 
 if [ -z "$ALIVE" ]; then
   if [ "$CLI_ONLY" -eq 0 ]; then
-    echo "[!] 代理没起来，先还原 app.asar 避免掉登录"
+    echo "[!] Proxy chưa khởi động, tạm khôi phục app.asar để tránh lỗi đăng nhập"
     "$NODE_BIN" "$CLI" rollback --layer=ide >/dev/null 2>&1 || true
   fi
-  fail "本地代理启动失败（127.0.0.1:${PORT} 无响应）。" "请查看 $KIT/logs/divert.log 与 $KIT/logs/systemd-err.log 或 linux-divert.log。"
+  fail "Khởi động proxy cục bộ thất bại (127.0.0.1:${PORT} không phản hồi)." "Vui lòng kiểm tra $KIT/logs/divert.log cùng $KIT/logs/systemd-err.log hoặc linux-divert.log."
 fi
-echo "[*] 代理已在跑（127.0.0.1:${PORT}，托管方式：${PROXY_MGR}）"
+echo "[*] Proxy đang chạy (127.0.0.1:${PORT}, quản lý bởi: ${PROXY_MGR})"
 
-# 7) 分层校验
+# 7) Kiểm tra theo tầng
 echo ""
 if [ "$CLI_ONLY" -eq 1 ]; then
   "$NODE_BIN" "$CLI" verify --layer=hooks || true
   "$NODE_BIN" "$CLI" verify --layer=cli || true
   echo ""
-  echo "[√] Linux agy CLI 安装完成。"
-  echo "    请执行 source ~/.bashrc（或 source ~/.zshrc）或重开终端使改道环境变量生效。"
-  echo "    验证命令：agy -p \"自检\""
+  echo "[√] Cài đặt Linux agy CLI hoàn tất."
+  echo "    Chạy source ~/.bashrc (hoặc source ~/.zshrc) hoặc mở terminal mới để biến môi trường chuyển hướng có hiệu lực."
+  echo "    Lệnh kiểm tra: agy -p \"自检\""
 else
   "$NODE_BIN" "$CLI" verify || true
   echo ""
-  echo "[√] Linux 安装完成。请重新启动 Antigravity 并在新会话输入「自检」复核。"
+  echo "[√] Cài đặt Linux hoàn tất. Vui lòng mở lại Antigravity và gửi 「自检」 trong phiên chat mới để kiểm tra."
 fi

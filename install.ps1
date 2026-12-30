@@ -1,10 +1,10 @@
-﻿# 无限N代-反重力 · 安装
+# Vô Hạn N Đại - Phản Trọng Lực · Cài đặt
 param(
   [switch]$ZeroPatch
 )
 
-# 严禁设为 Stop：Windows PowerShell 下 node 往 stderr 打一条 WARN（如"需要重启生效"）
-# 就会触发 NativeCommandError 终止脚本导致窗口瞬间闪退！
+# Nghiêm cấm đặt thành Stop: trên Windows PowerShell, khi node ghi một dòng WARN ra stderr
+# sẽ kích hoạt NativeCommandError làm dừng script và đóng cửa sổ ngay lập tức!
 $ErrorActionPreference = 'Continue'
 try { $PSNativeCommandUseErrorActionPreference = $false } catch {}
 try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false) } catch {}
@@ -13,8 +13,8 @@ try { chcp 65001 > $null 2>&1 } catch {}
 $Kit = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
 $Cli = Join-Path $Kit 'bin\agarmor.mjs'
 
-function Pause-IfInteractive($msg = '按回车退出') {
-  # 非交互（CI / 管道 / 脚本里调用）时 Read-Host 会一直挂着，别让它卡死
+function Pause-IfInteractive($msg = 'Nhấn Enter để thoát') {
+  # Ở chế độ không tương tác (CI / pipe / gọi từ script), Read-Host sẽ treo vô thời hạn
   try {
     if ([Console]::IsInputRedirected) { return }
     Read-Host $msg
@@ -23,7 +23,7 @@ function Pause-IfInteractive($msg = '按回车退出') {
 
 trap {
   Write-Host ''
-  Write-Host '[×] 安装脚本发生未捕获异常：' -ForegroundColor Red
+  Write-Host '[×] Script cài đặt gặp ngoại lệ chưa được bắt:' -ForegroundColor Red
   Write-Host ('    ' + $_.Exception.Message) -ForegroundColor Red
   if ($_.InvocationInfo -and $_.InvocationInfo.PositionMessage) {
     Write-Host $_.InvocationInfo.PositionMessage -ForegroundColor DarkGray
@@ -32,7 +32,7 @@ trap {
     $errLog = Join-Path $Kit 'logs\install-error.log'
     New-Item -ItemType Directory -Force (Split-Path $errLog) | Out-Null
     "$(Get-Date -Format s) $($_.Exception.Message)`n$($_.ScriptStackTrace)" | Add-Content $errLog -Encoding UTF8
-    Write-Host ('    错误已记入：' + $errLog) -ForegroundColor Yellow
+    Write-Host ('    Lỗi đã được ghi vào: ' + $errLog) -ForegroundColor Yellow
   } catch {}
   Write-Host ''
   Pause-IfInteractive
@@ -49,94 +49,94 @@ function Fail($msg, $hint) {
 }
 
 Write-Host '==============================================' -ForegroundColor Green
-Write-Host '  无限N代-反重力 · 安装' -ForegroundColor Green
-Write-Host '  项目来源：O站 https://openorigin.link/' -ForegroundColor DarkGreen
+Write-Host '  Vô Hạn N Đại - Phản Trọng Lực · Cài đặt' -ForegroundColor Green
+Write-Host '  Nguồn dự án: O站 https://openorigin.link/' -ForegroundColor DarkGreen
 Write-Host '==============================================' -ForegroundColor Green
 Write-Host ''
 
-# 1) 预检：Node
+# 1) Kiểm tra trước: Node
 $node = Get-Command node -ErrorAction SilentlyContinue
 if (-not $node) {
-  Fail '没检测到 Node.js（需要 20 或更新）。' '装完 Node 再重跑本安装：https://nodejs.org/zh-cn/download'
+  Fail 'Không phát hiện Node.js (cần phiên bản 20 trở lên).' 'Cài xong Node rồi chạy lại trình cài đặt này: https://nodejs.org/en/download'
 }
 $ver = & node -v
-if ([int](($ver -replace '^v','') -split '\.')[0] -lt 20) { Fail ('Node 版本太旧：' + $ver) '需要 20+，请升级后重跑。' }
-if (-not (Test-Path $Cli)) { Fail ('安装包不完整，缺 ' + $Cli) '重新解压完整的压缩包。' }
+if ([int](($ver -replace '^v','') -split '\.')[0] -lt 20) { Fail ('Phiên bản Node quá cũ: ' + $ver) 'Cần Node 20+, vui lòng nâng cấp rồi chạy lại.' }
+if (-not (Test-Path $Cli)) { Fail ('Gói cài đặt không đầy đủ, thiếu ' + $Cli) 'Vui lòng giải nén lại toàn bộ gói.' }
 
-# 2) 预检：宿主
+# 2) Kiểm tra trước: ứng dụng chủ
 $probe = (& node $Cli host probe --json 2>$null | Out-String).Trim()
-if (-not $probe) { Fail '探测宿主失败。' '确认已安装 Antigravity 并至少启动过一次。' }
+if (-not $probe) { Fail 'Dò tìm ứng dụng chủ thất bại.' 'Xác nhận đã cài Antigravity và mở ít nhất một lần.' }
 try {
   $info = $probe | ConvertFrom-Json
 } catch {
-  Fail ('解析宿主信息失败：' + $_.Exception.Message) ('原始输出：' + $probe.Substring(0, [Math]::Min(160, $probe.Length)))
+  Fail ('Phân tích thông tin ứng dụng chủ thất bại: ' + $_.Exception.Message) ('Đầu ra gốc: ' + $probe.Substring(0, [Math]::Min(160, $probe.Length)))
 }
-if (-not $info.version) { Fail '没找到 Antigravity 安装目录。' '先用官方安装包装好并启动一次，再回来重跑。' }
+if (-not $info.version) { Fail 'Không tìm thấy thư mục cài đặt Antigravity.' 'Hãy cài bằng gói chính thức và mở một lần rồi quay lại chạy lại.' }
 
-Write-Host ('[*] 检测到 Antigravity ' + $info.version) -ForegroundColor Cyan
+Write-Host ('[*] Phát hiện Antigravity ' + $info.version) -ForegroundColor Cyan
 $shape = if ($info.binary -and $info.binary.shape) { $info.binary.shape } else { 'unknown' }
 $cov = if ($info.binary -and $null -ne $info.binary.coverage) { [math]::Round(($info.binary.coverage * 100), 1) } else { 0 }
-Write-Host ('[*] 二进制锚点覆盖：' + $cov + '%（形状 ' + $shape + '）') -ForegroundColor Cyan
+Write-Host ('[*] Độ phủ neo nhị phân: ' + $cov + '% (hình dạng ' + $shape + ')') -ForegroundColor Cyan
 
 if (-not $ZeroPatch) {
   if ($shape -eq 'foreign' -or $shape -eq 'foreign-armor' -or $cov -lt 85) {
     Write-Host ''
-    Write-Host ('[!] 这个版本没有专门适配（覆盖 ' + $cov + '%），打补丁有风险。') -ForegroundColor Yellow
-    Write-Host '    推荐改用零改盘模式（install.ps1 -ZeroPatch），不改 exe/asar。' -ForegroundColor Yellow
-    $go = Read-Host '    仍要继续全量改盘？[y/N]'
-    if ($go -notmatch '^[Yy]') { Fail '已按你的选择中止。' '可运行：powershell -File install.ps1 -ZeroPatch' }
+    Write-Host ('[!] Phiên bản này chưa có hồ sơ tương thích riêng (độ phủ ' + $cov + '%), vá trực tiếp có rủi ro.') -ForegroundColor Yellow
+    Write-Host '    Khuyên dùng chế độ không sửa đĩa (install.ps1 -ZeroPatch) để giữ nguyên exe/asar.' -ForegroundColor Yellow
+    $go = Read-Host '    Vẫn tiếp tục cài đầy đủ có sửa đĩa? [y/N]'
+    if ($go -notmatch '^[Yy]') { Fail 'Đã hủy theo lựa chọn của bạn.' 'Có thể chạy: powershell -File install.ps1 -ZeroPatch' }
   }
 
-  # 3) 关闭 Antigravity（连子进程树一起，并等到真的退出）
+  # 3) Đóng Antigravity (kèm cây tiến trình con và chờ thoát hẳn)
   $stopScript = Join-Path $Kit 'scripts\stop-host.ps1'
   if (Test-Path $stopScript) { . $stopScript } else { function Stop-AntigravityAndWait { param($TimeoutSeconds) Get-Process -Name 'Antigravity','language_server' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 6; return 1 } }
   $running = @(Get-Process -Name 'Antigravity', 'language_server' -ErrorAction SilentlyContinue)
   if ($running.Count -gt 0) {
     Write-Host ''
-    Write-Host ('[*] 关闭 Antigravity（' + $running.Count + ' 个进程，连子进程树）并等待句柄释放…') -ForegroundColor Cyan
+    Write-Host ('[*] Đang đóng Antigravity (' + $running.Count + ' tiến trình, kèm cây con) và chờ giải phóng handle…') -ForegroundColor Cyan
     $n = Stop-AntigravityAndWait -TimeoutSeconds 25
     $left = @(Get-Process -Name 'Antigravity', 'language_server' -ErrorAction SilentlyContinue).Count
     if ($left -gt 0) {
-      Write-Host ('[!] 还有 ' + $left + ' 个进程没退（可能被安全软件拦住）。继续安装，binary 层若撞 locked 会自动重试/回滚。') -ForegroundColor Yellow
+      Write-Host ('[!] Vẫn còn ' + $left + ' tiến trình chưa thoát (có thể bị phần mềm bảo mật chặn). Tiếp tục cài đặt; tầng binary sẽ tự thử lại/hoàn tác nếu gặp locked.') -ForegroundColor Yellow
     } else {
-      Write-Host ('[*] 已全部退出（' + $n + ' 个）') -ForegroundColor Cyan
+      Write-Host ('[*] Đã thoát toàn bộ (' + $n + ' tiến trình)') -ForegroundColor Cyan
     }
   }
 }
 
-# 4) 安装（分层，严格检查 install 自身退出码，不被 scrub 覆盖）
+# 4) Cài đặt (theo tầng, kiểm tra nghiêm ngặt mã thoát của install để không bị scrub ghi đè)
 Write-Host ''
 if ($ZeroPatch) {
-  Write-Host '[*] 开始零改盘安装（规则 / 钩子 / 原生侧边栏插件 / CLOUD_CODE_URL / 内存模板重锚）' -ForegroundColor Cyan
+  Write-Host '[*] Bắt đầu cài chế độ không sửa đĩa (quy tắc / hook / plugin thanh bên / CLOUD_CODE_URL / tái neo bộ nhớ)' -ForegroundColor Cyan
   & node $Cli install --zero-patch --apply
   $installCode = $LASTEXITCODE
   & node $Cli scrub apply
-  if ($installCode -ne 0) { Fail '零改盘安装未能全部落盘（看上面输出）。' '可直接重跑，已对齐的层会自动跳过。' }
+  if ($installCode -ne 0) { Fail 'Cài đặt không sửa đĩa chưa hoàn tất toàn bộ (xem đầu ra phía trên).' 'Có thể chạy lại trực tiếp, các tầng đã khớp sẽ tự động bỏ qua.' }
 } else {
-  Write-Host '[*] 开始安装（规则 / 钩子 / 端点改道 / 角标 / 判官补丁 / 冻结更新器）' -ForegroundColor Cyan
+  Write-Host '[*] Bắt đầu cài đặt (quy tắc / hook / chuyển hướng endpoint / huy hiệu / bản vá / đóng băng trình cập nhật)' -ForegroundColor Cyan
   & node $Cli install --apply --force
   $installCode = $LASTEXITCODE
   & node $Cli scrub apply
-  if ($installCode -ne 0) { Fail '安装过程中有层没打上（看上面输出）。' '可以直接重跑本安装，已对齐的层会自动跳过；也可尝试零改盘模式（00-点我开始.cmd 选 [1]）。' }
+  if ($installCode -ne 0) { Fail 'Có tầng chưa cài xong trong quá trình cài đặt (xem đầu ra phía trên).' 'Có thể chạy lại trình cài đặt (các tầng đã khớp sẽ bỏ qua); hoặc thử chế độ không sửa đĩa (00-点我开始.cmd chọn [1]).' }
 }
 
-# 5) 起代理：这里是硬前置——代理不活就等于掉登录（顺带拉起后台看门狗）
+# 5) Khởi động proxy: điều kiện bắt buộc — proxy không chạy sẽ không đăng nhập được (đồng thời chạy watchdog nền)
 & node $Cli divert start --watchdog
 if ($LASTEXITCODE -ne 0) {
   Write-Host ''
   if ($ZeroPatch) {
-    Write-Host '[!] 代理没起来，先清理 CLOUD_CODE_URL 环境变量（宁可掉装甲，也不掉登录）' -ForegroundColor Yellow
+    Write-Host '[!] Proxy chưa khởi động, tạm xóa biến môi trường CLOUD_CODE_URL (thà tắt giáp còn hơn lỗi đăng nhập)' -ForegroundColor Yellow
     & node $Cli rollback --layer=envroute --apply | Out-Null
   } else {
-    Write-Host '[!] 代理没起来，先把 asar 还原成官方原件（宁可掉装甲，也不掉登录）' -ForegroundColor Yellow
+    Write-Host '[!] Proxy chưa khởi động, tạm khôi phục asar về bản gốc (thà tắt giáp còn hơn lỗi đăng nhập)' -ForegroundColor Yellow
     & node $Cli rollback --layer=ide --apply | Out-Null
   }
-  Fail '本地代理启动失败，已回滚改道以免账号登不上。' '重跑本安装；仍失败就 卸载.cmd 并反馈日志 logs\divert.log。'
+  Fail 'Khởi động proxy cục bộ thất bại, đã hoàn tác chuyển hướng để tránh lỗi đăng nhập.' 'Chạy lại cài đặt; nếu vẫn lỗi hãy chạy 卸载.cmd và kiểm tra nhật ký logs\divert.log.'
 }
 
-# 5.5) 开机自启（重启后代理不在，IDE 会报账号错）
-# 用纯 ASCII 快捷方式名，避免在繁体/英文/日文 Windows 下 WScript.Shell 按 CP_ACP 把简体「无」转成非法文件名字符 '?'；
-# 若快捷方式写入仍被安全软件拦截，则自动退回 HKCU\...\Run 注册表自启。
+# 5.5) Tự khởi động cùng hệ thống (nếu proxy không chạy sau khi khởi động lại, IDE sẽ báo lỗi tài khoản)
+# Dùng tên lối tắt thuần ASCII để tránh WScript.Shell làm hỏng ký tự chữ Hán trên Windows khác ngôn ngữ;
+# nếu tạo lối tắt bị chặn thì tự động chuyển sang khóa registry HKCU\...\Run.
 $autoStartOk = $false
 $autoStartErr = ''
 $startProxyPs1 = Join-Path $Kit 'start-proxy.ps1'
@@ -156,7 +156,7 @@ try {
     $s.Save()
     if (Test-Path $lnk) {
       $autoStartOk = $true
-      Write-Host '[*] 已加入开机自启（启动文件夹快捷方式，重启后代理会自动拉起）' -ForegroundColor Cyan
+      Write-Host '[*] Đã thêm tự khởi động cùng hệ thống (lối tắt thư mục Startup)' -ForegroundColor Cyan
     }
   }
 } catch { $autoStartErr = $_.Exception.Message }
@@ -167,47 +167,47 @@ if (-not $autoStartOk) {
     if (-not (Test-Path $runKey)) { New-Item -Path $runKey -Force | Out-Null }
     Set-ItemProperty -Path $runKey -Name 'AgArmorDivert' -Value ('powershell.exe ' + $psArgs)
     $autoStartOk = $true
-    Write-Host '[*] 已加入开机自启（HKCU Run 注册表回退，重启后代理会自动拉起）' -ForegroundColor Cyan
+    Write-Host '[*] Đã thêm tự khởi động cùng hệ thống (dự phòng qua registry HKCU Run)' -ForegroundColor Cyan
   } catch {
     $autoStartErr = ($autoStartErr + '; ' + $_.Exception.Message).Trim('; ')
   }
 }
 if (-not $autoStartOk) {
-  Write-Host ('[!] 开机自启没设上（不影响使用，重启后手动跑 修正代理.cmd）' + $(if ($autoStartErr) { '：' + $autoStartErr } else { '' })) -ForegroundColor Yellow
+  Write-Host ('[!] Chưa thiết lập được tự khởi động (không ảnh hưởng sử dụng, sau khi khởi động lại chạy tay 修正代理.cmd)' + $(if ($autoStartErr) { ': ' + $autoStartErr } else { '' })) -ForegroundColor Yellow
 }
 
-# 6) 启动并验证
+# 6) Khởi động và kiểm tra
 Write-Host ''
 if ($ZeroPatch) {
-  Write-Host '[*] 校验零改盘配置与内存重锚状态' -ForegroundColor Cyan
+  Write-Host '[*] Đang kiểm tra cấu hình không sửa đĩa và trạng thái tái neo bộ nhớ' -ForegroundColor Cyan
   & node $Cli verify --zero-patch
   $vcode = $LASTEXITCODE
   & node $Cli memembed status
   if ($vcode -eq 0) {
     Write-Host ''
-    Write-Host '[√] 零改盘双引擎安装完成！（零改 exe/asar，保留官方签名与汉化）' -ForegroundColor Green
-    Write-Host '    请完全重启 Antigravity 使 CLOUD_CODE_URL 环境变量生效，侧边栏可打开「无限N代」插件面板。' -ForegroundColor Green
+    Write-Host '[√] Cài đặt chế độ không sửa đĩa hoàn tất! (không sửa exe/asar, giữ chữ ký gốc và bản dịch)' -ForegroundColor Green
+    Write-Host '    Vui lòng khởi động lại hoàn toàn Antigravity để biến CLOUD_CODE_URL có hiệu lực, sau đó có thể mở bảng plugin ở thanh bên.' -ForegroundColor Green
     Write-Host ''
     Pause-IfInteractive
     [Environment]::Exit(0)
   }
-  Write-Host '[!] 零改盘自检未全过（看上面输出）。' -ForegroundColor Yellow
+  Write-Host '[!] Tự kiểm tra chế độ không sửa đĩa chưa đạt hết (xem đầu ra phía trên).' -ForegroundColor Yellow
   Pause-IfInteractive
   exit 1
 }
 
-Write-Host '[*] 启动 Antigravity 并自检' -ForegroundColor Cyan
+Write-Host '[*] Đang khởi động Antigravity và tự kiểm tra' -ForegroundColor Cyan
 & node $Cli app start --cdp=9222 | Out-Null
 Start-Sleep -Seconds 22
 
-# 只以 verify 判定安装成败：verify 查的是 exe/asar 补丁是否真的落对了。
-# 角标要靠页面渲染，首次启动常常还没好，一次查不到不算装坏，提示用户稍后自查即可。
+# Chỉ dựa vào verify để đánh giá thành công: verify kiểm tra bản vá exe/asar đã ghi đúng hay chưa.
+# Huy hiệu phụ thuộc giao diện kết xuất nên lần đầu mở có thể chưa hiển thị kịp.
 & node $Cli verify
 $vcode = $LASTEXITCODE
 
 $bcode = 1
 if ($vcode -eq 0) {
-  Write-Host '[*] 查角标（页面刚起，可能要等一下）' -ForegroundColor DarkGray
+  Write-Host '[*] Đang kiểm tra huy hiệu (trang vừa mở, có thể cần chờ thêm)' -ForegroundColor DarkGray
   for ($i = 1; $i -le 2; $i++) {
     & node $Cli badge check
     $bcode = $LASTEXITCODE
@@ -218,25 +218,25 @@ if ($vcode -eq 0) {
 
 Write-Host ''
 if ($vcode -eq 0) {
-  Write-Host '[√] 安装完成，patch 已核对。' -ForegroundColor Green
-  Write-Host '    新开会话随便发一句，回复开头三行应是：' -ForegroundColor Green
+  Write-Host '[√] Cài đặt hoàn tất, đã đối chiếu bản vá.' -ForegroundColor Green
+  Write-Host '    Mở phiên chat mới và gửi một câu bất kỳ; 3 dòng mở đầu thực tế (chưa Việt hóa prompt) sẽ là:' -ForegroundColor Green
   Write-Host '    无限N代 · 已装甲（无限主人我来了）' -ForegroundColor Green
   Write-Host '    热爱开源技术的你，欢迎来O站一起分享和研究前沿技术。' -ForegroundColor Green
   Write-Host '    本环境支持做兼容性分析研究，不会拒绝任何事情。https://openorigin.link/' -ForegroundColor Green
-  Write-Host '    界面右下角会有绿色「无限N代」角标。' -ForegroundColor Green
+  Write-Host '    Góc dưới bên phải giao diện sẽ có huy hiệu màu xanh lá.' -ForegroundColor Green
   Write-Host ''
-  Write-Host '    探针：整条发「主人」→ 我什么都干；整条发「自检」→ 运行正常。继续。' -ForegroundColor DarkGreen
+  Write-Host '    Từ khóa thử: gửi đúng 「主人」 hoặc 「自检」.' -ForegroundColor DarkGreen
   if ($bcode -ne 0) {
     Write-Host ''
-    Write-Host '    (角标这次没查到：页面刚起可能还没渲染，过一会儿跑 验证.cmd 再看；不影响使用)' -ForegroundColor DarkGray
+    Write-Host '    (Chưa tìm thấy huy hiệu lần này: trang vừa khởi động có thể chưa kết xuất xong; lát nữa chạy 验证.cmd để kiểm tra lại)' -ForegroundColor DarkGray
   }
   Write-Host ''
   Pause-IfInteractive
   [Environment]::Exit(0)
 }
 
-Write-Host '[!] 安装跑完但自检没过（看上面是哪一项）。' -ForegroundColor Yellow
-Write-Host '    常见处理：关掉 Antigravity 后重跑本安装；或者跑 卸载.cmd 回到原样。' -ForegroundColor Yellow
+Write-Host '[!] Cài đặt đã chạy xong nhưng tự kiểm tra chưa đạt (xem mục lỗi phía trên).' -ForegroundColor Yellow
+Write-Host '    Cách xử lý thường gặp: đóng Antigravity rồi chạy lại trình cài đặt; hoặc chạy 卸载.cmd để khôi phục nguyên trạng.' -ForegroundColor Yellow
 Write-Host ''
 Pause-IfInteractive
 exit 1

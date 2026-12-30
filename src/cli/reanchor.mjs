@@ -13,7 +13,7 @@ import { skeletonOf } from '../host/reanchor/normalize.mjs'
 
 export function run(cfg, { flags, opts }) {
   const prof = loadProfile(cfg, null, { autoAdapt: true, saveAdapted: false })
-  if (!prof.ok) { log.error('画像不可用: ' + prof.error); return EXIT.FATAL }
+  if (!prof.ok) { log.error('Hồ sơ không khả dụng: ' + prof.error); return EXIT.FATAL }
   const profile = prof.profile
   let buf = readFileSync(cfg.binaryPath)
   const marker = Buffer.from(profile?.binary?.marker || OWN_MARKER_DEFAULT, 'utf8')
@@ -22,7 +22,7 @@ export function run(cfg, { flags, opts }) {
     const orig = origKey ? getOriginal(cfg, origKey) : null
     if (orig?.buf) {
       buf = orig.buf
-      log.info('reanchor: 当前二进制已装甲，自动改读内容寻址原件做候选扫描')
+      log.info('reanchor: tệp nhị phân hiện tại đã vá, tự chuyển sang đọc bản gốc theo nội dung để quét ứng viên')
     }
   }
 
@@ -32,12 +32,12 @@ export function run(cfg, { flags, opts }) {
   ].map((p) => skeletonOf(p.probe))
   const fresh = scanNewJudges(buf, covered)
   if (fresh.length) {
-    log.warn(`发现 ${fresh.length} 条画像里没有的判官段落（只提示，不自动打）：`)
+    log.warn(`Phát hiện ${fresh.length} đoạn phán xét chưa có trong hồ sơ (chỉ nhắc nhở, không tự vá):`)
     for (const f of fresh.slice(0, 8)) log.raw('   + ' + f.probe.slice(0, 90))
   }
 
   const gone = (profile.verify?.knownGone || []).map((g) => (typeof g === 'string' ? { probe: g, repl: '', kind: 'sentence' } : g))
-  if (!gone.length) { log.ok('没有待重锚的死锚'); return EXIT.OK }
+  if (!gone.length) { log.ok('Không có điểm neo chết nào cần tái định vị'); return EXIT.OK }
 
   const cands = []
   const coveredProbes = [
@@ -54,7 +54,7 @@ export function run(cfg, { flags, opts }) {
   })
 
   if (!flags.json) {
-    log.raw('id  band    score  家族              余量  新锚（前 60）')
+    log.raw('id  band    score  nhóm              dư    neo mới (60 ký tự đầu)')
     for (const c of cands) {
       if (!c.ok) { log.raw(`${String(c.id).padEnd(3)} MANUAL  -      -                 -     ${c.why}  ← ${c.oldProbe.slice(0, 44)}`); continue }
       const room = Buffer.byteLength(c.probe, 'utf8') - Buffer.byteLength(c.repl, 'utf8')
@@ -67,27 +67,27 @@ export function run(cfg, { flags, opts }) {
   const acceptIds = opts.accept ? String(opts.accept).split(',').map(Number) : []
   const acceptAll = Boolean(flags['accept-all'] || opts['accept-all'])
   const allOk = cands.every((c) => c.ok)
-  if (acceptAll && !allOk) { log.warn('还有 manual 候选，--accept-all 拒绝执行'); return EXIT.ACTION }
+  if (acceptAll && !allOk) { log.warn('Vẫn còn ứng viên manual, --accept-all từ chối thực thi'); return EXIT.ACTION }
 
   const chosen = acceptAll ? cands.filter((c) => c.ok) : cands.filter((c) => acceptIds.includes(c.id))
   if (!chosen.length) {
-    log.info(`未指定 accept。候选 ${cands.filter((c) => c.ok).length}/${cands.length} 可接受（阈值 ${MIN_SCORE}），用 --accept=ID,ID 或全过后 --accept-all`)
+    log.info(`Chưa chỉ định accept. ${cands.filter((c) => c.ok).length}/${cands.length} ứng viên có thể chấp nhận (ngưỡng ${MIN_SCORE}), dùng --accept=ID,ID hoặc --accept-all nếu đạt hết`)
     return EXIT.OK
   }
 
   const lowScore = chosen.filter((c) => c.score < MIN_SCORE)
-  if (lowScore.length) { log.error('有低分候选: ' + lowScore.map((c) => c.id).join(',')); return EXIT.ACTION }
+  if (lowScore.length) { log.error('Có ứng viên điểm thấp: ' + lowScore.map((c) => c.id).join(',')); return EXIT.ACTION }
 
   const before = planEdits(buf, profile)
   const { profile: next, skipped } = applyAccepted(profile, chosen)
   const after = planEdits(buf, next)
-  log.info(`接受 ${chosen.length} 条（跳过重复 ${skipped.length}）`)
-  log.info(`edits ${before.edits.length} → ${after.edits.length}   覆盖 ${before.accomplished}/${before.total} → ${after.accomplished}/${after.total}`)
-  if (after.edits.length < before.edits.length) { log.error('接受后 edits 反而变少，先不写'); return EXIT.ACTION }
-  if (!flags.apply) { log.warn('dry-run；加 --apply 写回画像'); return EXIT.ACTION }
+  log.info(`Chấp nhận ${chosen.length} mục (bỏ qua trùng ${skipped.length})`)
+  log.info(`edits ${before.edits.length} → ${after.edits.length}   độ phủ ${before.accomplished}/${before.total} → ${after.accomplished}/${after.total}`)
+  if (after.edits.length < before.edits.length) { log.error('Số edits giảm sau khi chấp nhận, tạm không ghi'); return EXIT.ACTION }
+  if (!flags.apply) { log.warn('dry-run; thêm --apply để ghi lại hồ sơ'); return EXIT.ACTION }
 
   saveProfile(prof.path, next)
-  log.ok('画像已更新: ' + prof.path + '（旧件 .bak）')
-  log.info('下一步：agarmor install --layer=binary 看 dry-run 计划')
+  log.ok('Đã cập nhật hồ sơ: ' + prof.path + ' (bản cũ .bak)')
+  log.info('Bước tiếp theo: chạy agarmor install --layer=binary để xem kế hoạch dry-run')
   return EXIT.OK
 }

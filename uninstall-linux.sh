@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 无限N代-反重力 · Linux 卸载（支持 agy CLI 与桌面端全量还原）
+# Vô Hạn N Đại - Phản Trọng Lực · Gỡ cài đặt Linux (hỗ trợ khôi phục cả agy CLI và bản desktop)
 set -u
 
 KIT="$(cd "$(dirname "$0")" && pwd)"
@@ -9,15 +9,15 @@ SERVICE_PATH="$HOME/.config/systemd/user/$SERVICE_NAME"
 PID_FILE="$KIT/state/linux-divert.pid"
 
 NODE_BIN="$(command -v node || true)"
-[ -n "$NODE_BIN" ] || { echo "[×] 没找到 node，无法卸载。"; exit 1; }
+[ -n "$NODE_BIN" ] || { echo "[×] Không tìm thấy node, không thể gỡ cài đặt."; exit 1; }
 
-echo "[*] 退出正在运行的 Antigravity（如有）"
+echo "[*] Đang thoát Antigravity đang chạy (nếu có)"
 pkill -x antigravity >/dev/null 2>&1 || true
 pkill -x Antigravity >/dev/null 2>&1 || true
 pkill -x language_server >/dev/null 2>&1 || true
 sleep 1
 
-echo "[*] 停止常驻代理并移除自启"
+echo "[*] Đang dừng proxy nền và gỡ tự khởi động"
 if command -v systemctl >/dev/null 2>&1 && systemctl --user status >/dev/null 2>&1; then
   systemctl --user disable --now "$SERVICE_NAME" >/dev/null 2>&1 || true
   rm -f "$SERVICE_PATH"
@@ -30,7 +30,7 @@ if [ -f "$PID_FILE" ]; then
 fi
 pkill -f "agarmor\.mjs divert run" >/dev/null 2>&1 || true
 
-echo "[*] 逐层还原"
+echo "[*] Đang khôi phục từng tầng"
 "$NODE_BIN" "$CLI" rollback --layer=cli >/dev/null 2>&1 || true
 "$NODE_BIN" "$CLI" rollback --layer=rules >/dev/null 2>&1 || true
 "$NODE_BIN" "$CLI" rollback --layer=agent >/dev/null 2>&1 || true
@@ -44,4 +44,4 @@ fi
 rm -f "$KIT/state/applied.json" "$KIT/state/stamp.json" "$KIT/state/stamp/applied.json" >/dev/null 2>&1 || true
 
 echo ""
-echo "[√] Linux 端已还原至未装甲状态。请重开终端以清除 shell 环境变量。"
+echo "[√] Phía Linux đã được khôi phục nguyên trạng. Vui lòng mở terminal mới để xóa biến môi trường shell."
